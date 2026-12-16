@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r7"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
+<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(font-109912.ttf) format("truetype")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(font-136704.ttf) format("truetype")}/* AYN Shell Kit · style D "Arcade x AYN" · PORTRAIT v0.3
    Portrait-first: the UI lives in a 360-unit-wide frame that scales to the screen width
@@ -450,6 +450,7 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 @media(prefers-reduced-motion:reduce){.ayn *{animation:none!important;transition:none!important}}
 .ayn .fast{inset:0;z-index:2}
 #progress.unlockTip{color:#993316}
+.game .timings{position:absolute;top:0;left:0;right:0;text-align:center;font:700 12px/1.1 Arial;color:#444;pointer-events:none}
 .game .missMark{width:min(72cqh,68cqw);height:auto;aspect-ratio:1}
 .modeButton{display:flex;align-items:center;justify-content:center;color:var(--ink);border:1.8px solid var(--ink);padding:8px 10px;min-height:42px;gap:9px;line-height:1;font:900 19px var(--font);border-radius:11px;text-decoration:none;background:#fffdf5;margin:0 0 11px;box-shadow:0 2px var(--ink)}
 .modeButton b{font:700 14px var(--font);color:#056550;letter-spacing:.5px}
@@ -484,6 +485,7 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 .fetchFail{width:min(90%,350px);margin:18vh auto;color:#151719;text-align:center;font:700 19px Arial}
 </style></head><body><script>
 function startWIB(pack){
+const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.search).get('stats')==='1';
 (function (global) {
   "use strict";
 
@@ -570,7 +572,10 @@ function startWIB(pack){
 
     let current = "splash", sel = firstOpen(), run = null, lastResult = null, paused = false, skipIntro = false, endT = [], revealing = false;
     const seenIntro = new Set();
-    const isCalm = () => !!S.calm || (!S.motionChosen && !!global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const reducedMotion=global.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let prefersCalm=!!reducedMotion?.matches;
+    reducedMotion?.addEventListener?.('change',e=>{prefersCalm=e.matches;applySettings()});
+    const isCalm = () => !!S.calm || (!S.motionChosen && prefersCalm);
 
     function firstOpen() { let i = 0; while (i < levels.length - 1 && (store.stars[i] || 0) > 0) i++; return i; }
     const unlocked = (i) => i === 0 || (store.stars[i - 1] || 0) > 0;
@@ -866,10 +871,11 @@ function picture(k,h){return '<img class="obj '+k+'" alt="" draggable="false" wi
 ;
 const easeS=x=>{x=Math.max(0,Math.min(1,x));return x**3*(10+x*(-15+6*x))};
 const blendS=(x,y,t)=>x+(y-x)*t;
-const compactN=n=>Number(n.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+const numbers=[2,3,4].map(maximumFractionDigits=>new Intl.NumberFormat('en-US',{maximumFractionDigits}));
+const compactN=n=>numbers[0].format(Number(n.toFixed(2)));
 function formatDistance(n){
  const [f,u]=n>=1e6?[1e6,'km']:n>=1000?[1000,'m']:n>=10?[10,'cm']:[1,'mm'];
- if(pack)return (n/f).toLocaleString('en-US',{maximumFractionDigits:n>=1000?4:3})+' '+u;
+ if(pack)return numbers[n>=1000?2:1].format(n/f)+' '+u;
  return compactN(n/f)+' '+u
 }
 const plurals={
@@ -1138,7 +1144,7 @@ function pairFact(pair) {
   const [s,b]=pair.map(id=>catalog.O[id]).sort((x,y)=>x.mm-y.mm);
   const measure=n=>{
     const [d,u]=n>=1e6?[1e6,'km']:n>=1000?[1000,'m']:n>=10&&n%10===0?[10,'cm']:[1,'mm'];
-    return (n/d).toLocaleString('en-US',{maximumFractionDigits:4})+' '+u;
+    return numbers[2].format(n/d)+' '+u;
   };
   if(pack){
     const r=b.mm/s.mm;
@@ -1172,11 +1178,57 @@ function pairFact(pair) {
 // An image enters the playing set only after decode. Keep at most a few pairs warm.
 const sprites=Object.create(null), queued=new Map(), recentImages=[];
 let soundBank=new Proxy({tracks:['Science mix','Science','Slow Orbit','Moon Pool','Orchestra']},{get:(obj,k)=>obj[k]||(()=>{})});
+// Rasterize once. Draw smaller copies from a matching bitmap rather than
+// asking the browser to filter the original surface for every copy, every frame.
+const spriteLevels=new WeakMap();
+let moving=null;
+function suspendPreparation(){
+ if(moving)return;
+ let resume;
+ const ready=new Promise(resolve=>{resume=resolve});
+ moving={ready,resume}
+}
+function resumePreparation(){
+ const pending=moving;moving=null;pending?.resume()
+}
+async function snapshot(source){
+ if(typeof createImageBitmap==='function'){
+  try{return await createImageBitmap(source)}catch{}
+ }
+ return source
+}
+async function prepareSprite(source,background){
+ const base=await snapshot(source);
+ const levels=[];
+ let prev=base,edge=Math.max(prev.width,prev.height);
+ while(edge>104){
+  if(background&&moving)await moving.ready;
+  const buf=document.createElement('canvas');
+  buf.width=Math.max(1,Math.round(prev.width/2));
+  buf.height=Math.max(1,Math.round(prev.height/2));
+  const cx=buf.getContext('2d');
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='medium';
+  cx.drawImage(prev,0,0,buf.width,buf.height);
+  prev=await snapshot(buf);
+  edge=Math.max(prev.width,prev.height);
+  levels.push({edge,img:prev})
+ }
+ if(levels.length)spriteLevels.set(base,levels);
+ return base
+}
+function texture(img,physicalSize){
+ const levels=spriteLevels.get(img);
+ if(!levels)return img;
+ for(let i=levels.length-1;i>=0;i--)if(levels[i].edge>=physicalSize)return levels[i].img;
+ return img
+}
 function warm(k,priority='high'){
  if(sprites[k]){if(priority==='high'){const x=recentImages.indexOf(k);if(x>=0)recentImages.splice(x,1);recentImages.push(k)}return Promise.resolve(sprites[k])}
  if(queued.has(k))return queued.get(k);
  const job=(async()=>{
   let image;
+  const background=priority==='low';
+  if(background&&moving)await moving.ready;
   if(k==='p'){
    image=document.createElement('canvas');image.width=500;image.height=1000;drawPool(image.getContext('2d'))
   }else if(k==='f'){
@@ -1187,7 +1239,8 @@ function warm(k,priority='high'){
    image.src=images[k].src;
    try{await image.decode()}catch{image=new Image();image.src=images[k].src+(images[k].src.includes('?')?'&':'?')+'retry=1';await image.decode()}
    if(!image.naturalWidth)throw Error(k);
-   if(image.src.includes('.svg')){
+   if(background&&moving)await moving.ready;
+   if(image.src.includes('.svg')||images[k].rotation){
     const buf=document.createElement('canvas'),r=Math.min(4,900/Math.max(image.naturalWidth,image.naturalHeight));
     buf.width=Math.max(2,Math.round(image.naturalWidth*r));buf.height=Math.max(2,Math.round(image.naturalHeight*r));
     const angle=images[k].rotation||0;
@@ -1197,7 +1250,10 @@ function warm(k,priority='high'){
     cx.translate(buf.width/2,buf.height/2);cx.rotate(angle*Math.PI/180);cx.drawImage(image,-w/2,-h/2,w,h);image=buf
    }
   }
-  sprites[k]=image;recentImages.push(k);while(recentImages.length>14)delete sprites[recentImages.shift()];
+  if(k!=='late'&&k!=='room')image=await prepareSprite(image,background);
+  sprites[k]=image;recentImages.push(k);
+  // Live rounds retain their own references, even when a cache entry ages out.
+  while(recentImages.length>8)delete sprites[recentImages.shift()];
   return image;
  })();
  queued.set(k,job);job.then(()=>queued.delete(k),()=>queued.delete(k));
@@ -1319,8 +1375,18 @@ function geometry(k,img,sideways){
 const REVEAL_MS=3000;
 function revealEase(t){t=lohi(t);return t*t*(3-2*t)}
 function closeView(pair){return gapRatio(pair)<1.35}
+const pairWidths=new WeakMap();
 function paint(c,H,pair,units,t,age,selected,bounce){
+ let widthsByFont=pairWidths.get(units);
+ if(!widthsByFont){widthsByFont=new Map();pairWidths.set(units,widthsByFont)}
+ function widthOf(value){
+  const key=c.font+'|'+value;
+  let width=widthsByFont.get(key);
+  if(width===undefined){width=c.measureText(value).width;widthsByFont.set(key,width)}
+  return width
+ }
  let divider=180;
+ const pixels=(c.canvas?.width||360)/360;
  const P=revealEase(t),R=gapRatio(pair),scale=R**P,side=units[0].sideways,close=closeView(pair);
  const winner=+(mm(pair[1])>mm(pair[0])),small=1-winner;
  const step=(a,b)=>easeS((t-a)/(b-a)),mix=blendS;
@@ -1333,7 +1399,7 @@ function paint(c,H,pair,units,t,age,selected,bounce){
  function text(s,x,y,sz=16,color=ink,limit=155,weight='bold',align='center'){
   c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
   c.font=weight+' '+sz+'px Arial,sans-serif';
-  const w=c.measureText(s).width;if(w>limit)c.font=weight+' '+(sz*limit/w)+'px Arial,sans-serif';
+  const w=widthOf(s);if(w>limit)c.font=weight+' '+(sz*limit/w)+'px Arial,sans-serif';
   c.fillText(s,x,y)
  }
  function arrow(x,y,len,across,frac=0){
@@ -1350,11 +1416,11 @@ function paint(c,H,pair,units,t,age,selected,bounce){
   if(pack){
    function lines(s,sz,lmt){
      c.font='bold '+sz+'px Arial,sans-serif';
-     if(c.measureText(s).width<=lmt||!s.includes(' '))return [s];
+     if(widthOf(s)<=lmt||!s.includes(' '))return [s];
      const words=s.split(' ');let best=[s],width=Infinity;
      for(let n=1;n<words.length;n++){
        const opt=[words.slice(0,n).join(' '),words.slice(n).join(' ')];
-       const v=Math.max(...opt.map(x=>c.measureText(x).width));if(v<width){width=v;best=opt}
+       const v=Math.max(...opt.map(x=>widthOf(x)));if(v<width){width=v;best=opt}
      }
      return best
    }
@@ -1371,8 +1437,9 @@ function paint(c,H,pair,units,t,age,selected,bounce){
   const len=h/u.span,width=u.aspect*h;
   c.save();c.translate(cx,cy);
   if(u.rotate)c.rotate(Math.PI/2);
-  if(u.rotate||u.sideways)c.drawImage(u.img,-h*.5-u.extra*h,-width*.5,len,width);
-  else c.drawImage(u.img,-width*.5,-h*.5-u.extra*h,width,len);
+  const img=texture(u.img,Math.max(len,width)*pixels);
+  if(u.rotate||u.sideways)c.drawImage(img,-h*.5-u.extra*h,-width*.5,len,width);
+  else c.drawImage(img,-width*.5,-h*.5-u.extra*h,width,len);
   c.restore()
  }
  function bounceBy(j){
@@ -1400,7 +1467,7 @@ function paint(c,H,pair,units,t,age,selected,bounce){
    dot(x,y,34,paper);c.lineWidth=1.7;c.strokeStyle=ink;c.stroke();
    const factor=52/Math.max(im.width,im.height),w=im.width*factor,v=im.height*factor;
    c.save();c.translate(x,y);if(u.rotate)c.rotate(Math.PI/2);
-   c.drawImage(im,-w/2,-v/2,w,v);c.restore();
+   c.drawImage(texture(im,52*pixels),-w/2,-v/2,w,v);c.restore();
    text('Enlarged',x,y+47,13.5,ink,85);
  }
  // A partial last copy only fills the remaining measurement, even for a near tie.
@@ -1436,7 +1503,7 @@ function paint(c,H,pair,units,t,age,selected,bounce){
   for(let i=0;i<n;i++)draw(i);
   if(part>1e-6)draw(n,part)
  }
- c.clearRect(0,0,360,H);c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.lineJoin='round';
+ c.clearRect(0,0,360,H);c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.lineJoin='round';
  if(!side){
   const ext=Math.max(...units.map(u=>u.extra)),under=Math.max(...units.map(u=>u.tail));
   const startH=Math.min(H*.55,192/Math.max(...units.map(u=>u.aspect)),275/(units[0].aspect+units[1].aspect),(H-118)/(1+ext+under));
@@ -1567,7 +1634,7 @@ function factorText(r){
  if(r>=1e12)return compactN(r/1e12)+' trillion';
  if(r>=1e9)return compactN(r/1e9)+' billion';
  if(r>=1e6)return compactN(r/1e6)+' million';
- return r.toLocaleString('en-US',{maximumFractionDigits:r<1.1?4:2})
+ return numbers[r<1.1?2:0].format(r)
 }
 function equation(pair,p){
  const [a,b]=pair.slice().sort((x,y)=>mm(x)-mm(y)),r=mm(b)/mm(a),val=r**p;
@@ -1591,6 +1658,11 @@ function start(stage,ctx){
  const recent=ctx.store.history??=[];let pair=(draw?.pair||ctx.lengthTest||sequence[idx]).slice(),prepared=null;if(!draw&&Math.random()<.5)pair.reverse();
  let phase='load',choice=-1,elapsed=0,remaining=7000,deadline=0,time=0,duration=0,p=0,paused=false,dead=false,anim=0,epoch=0,units,board,c,H,lastTick=-1,alarmOff=0;
  const FADE_MS=200;
+ const clockBar=timer.querySelector('i'),clockLabel=timer.querySelector('b');
+ let resting=false,shownSeconds=-1;
+ let layerDensity=0;
+ // Optional local diagnostic. Count frame intervals, excluding pauses and shortcuts.
+ const timing=typeof showTimings!=='undefined'&&showTimings?{ms:0,count:0,peak:0,skipped:false}:null;
  let fadeElapsed=0,fadeLayers=null,detailScroll=null,confetti=null;
  function visibleProgress(){return ctx.calm()?Math.floor(p*4)/4:p}
  const active=()=>!paused&&!dead;
@@ -1624,9 +1696,11 @@ function start(stage,ctx){
   if(phase==='move')timer.style.setProperty('--fill',String(revealEase(visibleProgress())));
  }
  function fit(){
-  fadeLayers=null;
-  const w=board.clientWidth||360;H=(board.clientHeight||390)*360/w;
-  const density=lohi((devicePixelRatio||1)*(board.getBoundingClientRect().width||360)/360,1,3.5);
+  const w=board.clientWidth||360,h=(board.clientHeight||390)*360/w;
+  // Limit fill rate on high-density screens without changing the layout or the ruler.
+  const density=lohi((devicePixelRatio||1)*(board.getBoundingClientRect().width||360)/360,1,Math.min(2,Math.sqrt(850000/(360*h))));
+  if(c&&c.canvas===board&&H===h&&layerDensity===density)return;
+  fadeLayers=null;layerDensity=density;H=h;
   board.width=Math.round(360*density);board.height=Math.round(H*density);
   c=board.getContext('2d');c.setTransform(board.width/360,0,0,board.height/H,0,0);frame()
  }
@@ -1636,15 +1710,20 @@ function start(stage,ctx){
   if(S.timed){
    remaining=lohi(deadline-now,0,7000);
    if(!remaining){answer(2);return}
-   timer.querySelector('i').style.transform='scaleX('+(remaining/7000)+')';
-   timer.querySelector('b').textContent=Math.ceil(remaining/1000)+'s';
+   clockBar.style.transform='scaleX('+(remaining/7000)+')';
+   const seconds=Math.ceil(remaining/1000);
+   if(seconds!==shownSeconds){shownSeconds=seconds;clockLabel.textContent=seconds+'s'}
    timer.classList.toggle('urgent',remaining<=2450);
    if(remaining<=2500&&now-lastTick>115+remaining*.17){
     lastTick=now;alarmOff=now+78;soundBank.tick()
    }
    timer.classList.toggle('beat',now<alarmOff&&!ctx.calm());
   }
-  if(!ctx.calm())frame();
+  // The two bounces alternate every 1.5 seconds. Paint the first settled
+  // frame once and let the timer continue independently while the art is still.
+  const atRest=ctx.calm()||!S.bounce||elapsed%1500>=430;
+  if(!atRest||!resting)frame();
+  resting=atRest;
   anim=requestAnimationFrame(count)
  }
  function answer(j){
@@ -1655,7 +1734,7 @@ function start(stage,ctx){
   soundBank.verdict(right(),tough);
   if(choice===2&&!bonus()){phase='timeout';return retryScreen()}
   if(draw&&!cleared()){phase='miss';return retryScreen()}
-  phase='move';stage.dataset.phase=phase;
+  phase='move';stage.dataset.phase=phase;suspendPreparation();
   if(right()&&tough){
    soundBank.celebrate(final);
    if(!ctx.calm())confetti=shower(stage,final)
@@ -1665,32 +1744,40 @@ function start(stage,ctx){
   interfaceState();frame();anim=requestAnimationFrame(flight)
  }
  function finishReveal(){
-  phase='done';p=1;elapsed=duration;fadeLayers=null;
+  phase='done';p=1;elapsed=duration;fadeLayers=null;resumePreparation();
   frame();interfaceState();
  }
  function flight(now){
   if(!active()||(phase!=='move'&&phase!=='fade'))return;
   const delta=Math.max(0,now-time);time=Math.max(time,now);
+  if(timing&&phase==='move'&&delta>0){
+   timing.count++;timing.ms+=delta;timing.peak=Math.max(timing.peak,delta)
+  }
   if(phase==='fade'){
    fadeElapsed+=delta;
    if(fadeElapsed>=FADE_MS)return finishReveal();
    blend()
   }else{
+   const was=visibleProgress();
    elapsed+=Math.min(delta,80);p=lohi(elapsed/duration);
    if(p>=1)return finishReveal();
-   frame();setNumbers()
+   if(!ctx.calm()||visibleProgress()!==was){frame();setNumbers()}
   }
   anim=requestAnimationFrame(flight)
  }
  function quick(){
   if(!active()||phase!=='move')return;
   cancelAnimationFrame(anim);
+  if(timing)timing.skipped=true;
   phase='fade';fadeElapsed=0;time=performance.now();
   interfaceState();frame();anim=requestAnimationFrame(flight)
  }
  function setNumbers(eq=$('.formula'),progress=revealEase(visibleProgress())){
-  const txt=equation(pair,progress);if(txt!==eq.textContent)eq.textContent=txt;
-  eq.style.fontSize=Math.min(25,Math.round(490/Math.max(15,txt.length)))+'px';
+  const txt=equation(pair,progress);
+  if(txt===eq.textContent)return;
+  eq.textContent=txt;
+  const size=Math.min(25,Math.round(490/Math.max(15,txt.length)))+'px';
+  if(size!==eq.style.fontSize)eq.style.fontSize=size;
  }
  function advance(){
   if(!active()||!['done','timeout','miss'].includes(phase))return;
@@ -1728,6 +1815,12 @@ function start(stage,ctx){
    $('.spoken').textContent='Which is bigger? '+pair.map(k=>labels(k)+', '+spec(k).measure).join(' or ')+(S.timed?'? Seven seconds.':'?');
   }else setNumbers();
   if(done){
+   if(timing){
+    const msg=document.createElement('div');msg.className='timings';
+    msg.textContent=timing.skipped?'Skipped · 200 ms fade':ctx.calm()?'Calm motion · held poses':
+     Math.round(1000*timing.count/Math.max(timing.ms,1))+' fps · longest gap '+Math.round(timing.peak)+' ms · '+(timing.ms/1000).toFixed(2)+' s';
+    $('.plotArea').appendChild(msg)
+   }
    foot.classList.remove('wait','unlimited');
    const r=gapRatio(pair),delta=mm(pair[winner()])-mm(pair[1-winner()]);
    const line=pack&&ctx.practice?'Practice':bonus()&&!right()?'Free bonus!':right()?(final?sequence.length+' levels cleared!':tough?(pack?'Checkpoint!':'Tough level cleared!'):'Correct!'):'Same level, new pair';
@@ -1743,7 +1836,7 @@ function start(stage,ctx){
   stage.innerHTML='<h1 class="headline"></h1><div class="equation"><span class="formula"></span><span class="formula nextFormula" aria-hidden="true" hidden></span><button class="info" aria-label="Show comparison details" aria-expanded="false">?</button></div>'+
    '<div class="plotArea"><canvas aria-hidden="true"></canvas>'+pair.map((k,j)=>'<button class="answer" data-answer="'+j+'" aria-label="'+labels(k)+' · '+spec(k).measure+'"></button>').join('')+'</div>'+
    '<button class="fast" aria-label="Show result"></button><div class="endline"></div><div class="detail" hidden><button aria-label="Close details">×</button><h2>How it adds up</h2><p class="explain"></p><div class="math"></div></div><span class="spoken" aria-live="polite"></span>';
-  board=$('canvas');
+  board=$('canvas');c=null;resting=false;shownSeconds=-1;
   // One click owns one action. A press spanning a phase change cannot advance.
   const fast=$('.fast');let pressed=null;
   fast.onpointerdown=e=>{if(e.isPrimary!==false)pressed=phase};
@@ -1774,7 +1867,7 @@ function start(stage,ctx){
   if(phase==='ask'){
     deadline=performance.now()+remaining;time=performance.now()-elapsed;lastTick=time;count(performance.now())
   }else if(phase==='move'||phase==='fade'){
-    time=performance.now();anim=requestAnimationFrame(flight)
+    suspendPreparation();time=performance.now();anim=requestAnimationFrame(flight)
   }else if(phase==='done'&&detailScroll!==null){
     $('.info').onclick();$('.detail').scrollTop=detailScroll;detailScroll=null
   }
@@ -1782,6 +1875,7 @@ function start(stage,ctx){
  async function begin(){
    const request=++epoch;phase='load';stage.dataset.phase=phase;
    ctx.primary('',null);foot.classList.add('wait');foot.classList.remove('unlimited');
+   if(timing)Object.assign(timing,{ms:0,count:0,peak:0,skipped:false});
    choice=-1;elapsed=p=0;remaining=7000;c=board=fadeLayers=detailScroll=null;
    stage.innerHTML='<div class="pending" role="status">Loading…</div>';
    const sideways=pair.some(k=>uprightException.has(k));
@@ -1801,7 +1895,7 @@ function start(stage,ctx){
  begin();
  return {
   pause(){
-   if(!active())return;paused=true;cancelAnimationFrame(anim);confetti?.pause();
+   if(!active())return;paused=true;cancelAnimationFrame(anim);confetti?.pause();resumePreparation();
    if(right()&&tough)soundBank.stop();
    if(phase==='ask'&&S.timed)remaining=Math.max(0,deadline-performance.now());
    if(phase==='done'&&!$('.detail').hidden)detailScroll=$('.detail').scrollTop;
@@ -1809,7 +1903,7 @@ function start(stage,ctx){
    foot.classList.remove('wait','unlimited')
   },
   resume(){if(dead||!paused)return;paused=false;if(phase==='load')begin();else if(phase==='timeout'||phase==='miss')retryScreen();else{mountBoard();confetti?.resume()}},
-  destroy(){dead=true;cancelAnimationFrame(anim);confetti?.pause();ro.disconnect();soundBank.stop();foot.classList.remove('wait','unlimited')},
+  destroy(){dead=true;resumePreparation();cancelAnimationFrame(anim);confetti?.pause();ro.disconnect();soundBank.stop();foot.classList.remove('wait','unlimited')},
   dismiss,
   key(e){
    if(!active()||e.altKey||e.ctrlKey||e.metaKey)return;

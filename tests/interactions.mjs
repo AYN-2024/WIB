@@ -297,6 +297,15 @@ async function shuffleCases(){
 }
 
 for(const shuffle of [true,false]){
+  const idle=await round(shuffle);
+  idle.tick(449);
+  const settled=idle.paints.length;
+  for(let n=0;n<60;n++)idle.tick(16);
+  assert.equal(idle.paints.length,settled,'Do not redraw a still pair each timer tick');
+  assert.equal(idle.root.querySelector('#timer').querySelector('b').textContent,'6s');
+  idle.tick(125);
+  assert.ok(idle.paints.length>settled,'Second bounce must still paint');
+  idle.session.destroy();
   await timerTest(shuffle);
   await missTest(shuffle);
   await naturalTest(shuffle);
