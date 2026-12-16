@@ -7,7 +7,8 @@ Pick the bigger measurement in seven seconds. Watch the smaller object become th
 ## Web game · Shuffle
 
 - [Play Shuffle](https://ayn-2024.github.io/WIB/) with 454 objects and 227 levels. Each pass uses every object once, counting misses and retries. Then the game remixes the pairs. Some measurements are still under review.
-- Tap during a reveal for a 200 ms crossfade. Tap the finished result to continue. Tap the question mark to see the measurements.
+- Each three-second reveal updates the objects, ruler and numbers together on every animation frame. Tap during a reveal for a 200 ms crossfade. Tap the finished result to continue. Tap the question mark to see the measurements.
+- If a device repeatedly misses frames, the game can reduce the drawing resolution between rounds. It raises it again after smooth rounds. The system's reduced motion preference suppresses decorative effects like confetti. [Check frame timing](https://ayn-2024.github.io/WIB/?stats=1) on the result screen after a full reveal.
 - A wrong choice shows a red cross. The clock snail appears when time runs out. Try again keeps the level and deals a fresh pair. Free bonus rounds advance even if missed.
 - Pause hides the objects and labels. Resume restores the round and remaining time.
 - Choose a pair lets you try any two different sizes without using a turn. Dots represent tiny copies, with one enlarged example alongside.
@@ -27,6 +28,6 @@ Open the android directory in Android Studio with SDK 36 for development. Gradle
 
 Serve docs over HTTP with `python -m http.server 8000 --directory docs` and open http://localhost:8000/. Opening the HTML directly from disk can prevent the browser from loading the audio data.
 
-Run `node tests/reveal.mjs`, `node tests/interactions.mjs` and `node tests/shuffle.mjs` for the game, sound, timing and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
+Run `node tests/reveal.mjs`, `node tests/interactions.mjs`, `node tests/sprites.mjs` and `node tests/shuffle.mjs` for the game, sound, timing, image cache and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
 
 AYN Beirut · [Font licences](docs/wib/licenses.txt)

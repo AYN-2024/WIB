@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
+<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r9"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(font-109912.ttf) format("truetype")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(font-136704.ttf) format("truetype")}/* AYN Shell Kit · style D "Arcade x AYN" · PORTRAIT v0.3
    Portrait-first: the UI lives in a 360-unit-wide frame that scales to the screen width
@@ -225,13 +225,10 @@
 [data-unlock]{cursor:pointer;overflow:hidden}
 
 /* reduced motion: still the same screens, no bounce, no shine, no sparks */
-.ayn.calm *,.ayn.calm *::after{animation:none!important;transition:none!important}
-.ayn.calm .ayn-world .dust{display:none}
-.ayn.calm .ayn-ribbon.stamp{transform:rotate(-3deg)}
-.ayn.calm .ayn-starrow .s{transform:none}
 @media (prefers-reduced-motion:reduce){
   .ayn *,.ayn *::after{animation:none!important;transition:none!important}
   .ayn .ayn-starrow .s{transform:none}
+  .ayn .ayn-world .dust{display:none}
 }
 
 /* arrows: the sail mark points forward; back arrows mirror it; right to left mirrors both */
@@ -334,8 +331,6 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 .track{flex:1;height:15px;border:2px solid;border-radius:10px;background:#e2ddcd;overflow:hidden}
 .track i{display:block;height:100%;width:100%;background:var(--yellow)}
 .urgent i{background:#d8321e}
-@media(prefers-reduced-motion:reduce){.ayn *{animation:none!important;transition:none!important}}
-.ayn.calm *{animation:none!important;transition:none!important}
 
 #stage.pause,#stage.nav{justify-content:flex-start}
 .pause h1,.nav h1{margin-top:23px}
@@ -446,8 +441,6 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 #lengths{margin-bottom:10px;width:100%;text-overflow:ellipsis}
 #stage.dev p{margin:10px 0}
 .ayn .game .confetti{top:-78px;height:calc(100% + 78px);z-index:4}
-.ayn.calm *{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.ayn *{animation:none!important;transition:none!important}}
 .ayn .fast{inset:0;z-index:2}
 #progress.unlockTip{color:#993316}
 .game .timings{position:absolute;top:0;left:0;right:0;text-align:center;font:700 12px/1.1 Arial;color:#444;pointer-events:none}
@@ -497,12 +490,12 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
 
   const T = {
     en: { play: "Play", levels: "Levels", how: "How", settings: "Settings", back: "Back", sound: "Sound",
-      haptics: "Haptics", calm: "Calm motion", lang: "Language", on: "On", off: "Off", again: "Again",
+      haptics: "Haptics", lang: "Language", on: "On", off: "Off", again: "Again",
       next: "Next", menu: "Menu", resume: "Resume", paused: "Paused", restart: "Restart", hold: "Hold to play",
       locked: "Finish the one before", win: "Nice!", lose: "So close", best: "New best", howTitle: "How to play",
       bonus: "Bonus", unlocked: "Unlocked", tapOn: "Tap to continue", level: "Level" },
     ar: { play: "العب", levels: "المراحل", how: "كيف", settings: "الإعدادات", back: "رجوع", sound: "الصوت",
-      haptics: "الاهتزاز", calm: "حركة هادئة", lang: "اللغة", on: "تشغيل", off: "إيقاف", again: "مرة أخرى",
+      haptics: "الاهتزاز", lang: "اللغة", on: "تشغيل", off: "إيقاف", again: "مرة أخرى",
       next: "التالي", menu: "القائمة", resume: "تابع", paused: "توقف", restart: "من جديد", hold: "اضغط مطولاً للعب",
       locked: "أنهِ المرحلة السابقة", win: "أحسنت!", lose: "قريب جداً", best: "رقم قياسي", howTitle: "طريقة اللعب",
       bonus: "مكافأة", unlocked: "فُتحت", tapOn: "اضغط للمتابعة", level: "المرحلة" }
@@ -530,7 +523,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
       const prev=JSON.parse(localStorage.getItem(pack?'ayn:transit-wib-scale-100':'ayn:transit-ayn-100-run'))||{};
       if(pack)return {settings:{...prev.settings},stars:{}};
       const settings={};
-      for(const k of ['sound','haptics','calm'])if(typeof prev.settings?.[k]==='boolean')settings[k]=prev.settings[k];
+      for(const k of ['sound','haptics'])if(typeof prev.settings?.[k]==='boolean')settings[k]=prev.settings[k];
       const migrated={settings,stars:{...prev.stars}};
       localStorage.setItem(KEY,JSON.stringify(migrated));
       return migrated; } catch (e) { return {}; } })();
@@ -540,6 +533,9 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode */ } };
     const S = store.settings;
     delete S.speed; delete S.notes;
+    if ('calm' in S || 'motionChosen' in S) {
+      delete S.calm; delete S.motionChosen; save();
+    }
     const t = (k) => (T[S.lang] || T.en)[k];
     
     const haptic = (ms) => { if (S.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } };
@@ -572,17 +568,12 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
 
     let current = "splash", sel = firstOpen(), run = null, lastResult = null, paused = false, skipIntro = false, endT = [], revealing = false;
     const seenIntro = new Set();
-    const reducedMotion=global.matchMedia?.('(prefers-reduced-motion: reduce)');
-    let prefersCalm=!!reducedMotion?.matches;
-    reducedMotion?.addEventListener?.('change',e=>{prefersCalm=e.matches;applySettings()});
-    const isCalm = () => !!S.calm || (!S.motionChosen && prefersCalm);
 
     function firstOpen() { let i = 0; while (i < levels.length - 1 && (store.stars[i] || 0) > 0) i++; return i; }
     const unlocked = (i) => i === 0 || (store.stars[i - 1] || 0) > 0;
     const totalStars = () => Object.values(store.stars).reduce((a, b) => a + b, 0);
 
     function applySettings() {
-      root.classList.toggle("calm", isCalm());
       root.setAttribute("dir", S.lang === "ar" ? "rtl" : "ltr");
       root.setAttribute("lang", S.lang);
     }
@@ -661,7 +652,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
     const pref=(key,label)=>'<div class="pref">'+label+'<button aria-label="'+label+'" data-pref="'+key+'"></button></div>';
     const slider=(k,label,min,max,step=1,unit='%')=>'<label class="slider"><span>'+label+'</span><input type="range" data-range="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+S[k]+'"><output data-unit="'+unit+'">'+S[k]+unit+'</output></label>';
     function toggles(){
-      ui.querySelectorAll('[data-pref]').forEach(b=>{const on=b.dataset.pref==='calm'?isCalm():S[b.dataset.pref];b.textContent=on?'On':'Off';b.setAttribute('aria-pressed',on)});soundIcon()
+      ui.querySelectorAll('[data-pref]').forEach(b=>{const on=S[b.dataset.pref];b.textContent=on?'On':'Off';b.setAttribute('aria-pressed',on)});soundIcon()
     }
     function pairTools(){
         const section=document.createElement('section');section.className='pairTools';
@@ -674,7 +665,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
         return section
     }
     function settings(el){
-      const general=pref('sound','Sound')+slider('musicVolume','Music',0,100,5)+slider('fxVolume','Effects',0,100,5)+pref('haptics','Haptics')+pref('calm','Calm motion')+pref('timed','7-second timer');
+      const general=pref('sound','Sound')+slider('musicVolume','Music',0,100,5)+slider('fxVolume','Effects',0,100,5)+pref('haptics','Haptics')+pref('timed','7-second timer');
       el.innerHTML='<h1>Settings</h1><div class="settingsList scrollY">'+general+'</div>';
       toggles();primary('Done',()=>show(prevScreen))
     }
@@ -742,7 +733,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
         el.innerHTML=header('Levels')+'<div class="tiles">'+levels.map((l,k)=>'<button '+levelAttrs(k)+'>'+pad(k+1)+'<small>'+(store.stars[k]?'Cleared':unlocked(k)?(k%5===4?(pack?'Check':'Tough'):'Open'):'Locked')+'</small></button>').join('')+'</div><p id="progress" role="status"></p>';
         selectTile(practice===null?sel:firstOpen())
       }else if(name==='game'){
-        const ctx={levelIndex:sel,settings:S,practice:practice!==null,primary,haptic,calm:isCalm,complete,go,next:()=>{if(sel+1===max||practice!==null)show('menu');else{sel++;go()}},menu:()=>show('menu'),store,save};
+        const ctx={levelIndex:sel,settings:S,practice:practice!==null,primary,haptic,complete,go,next:()=>{if(sel+1===max||practice!==null)show('menu');else{sel++;go()}},menu:()=>show('menu'),store,save};
         run=cfg.game.start(el,{...ctx,lengthTest})
       }
     }
@@ -754,7 +745,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
       const b=e.target.closest('button');if(!b||!ui.contains(b)||b.disabled||b.hasAttribute('data-answer')||b.classList.contains('fast'))return;
       const a=b.dataset.a,k=b.dataset.pref;
       if(a==='sound'&&(startAudioTap||waitingForTap())){startAudioTap=false;unlockSound();return}
-      if(k||a==='sound'){const key=k||'sound';if(key==='calm'){S.calm=!isCalm();S.motionChosen=true}else S[key]=!S[key];sync();if(S.sound)unlockSound();toggles();haptic(8);return}
+      if(k||a==='sound'){const key=k||'sound';S[key]=!S[key];sync();if(S.sound)unlockSound();toggles();haptic(8);return}
       if(b.hasAttribute('data-l'))return playLevel(Number(b.dataset.l));
       haptic(8);
       if(b.id==='mainAction'){if(pressAt&&pressAt!==primaryAction){pressAt=null;return}pressAt=null;return primaryAction&&primaryAction()}
@@ -1228,15 +1219,17 @@ function warm(k,priority='high'){
  const job=(async()=>{
   let image;
   const background=priority==='low';
-  if(background&&moving)await moving.ready;
+  // Let the next pair download while the current one moves. Only defer drawing.
+  if(background&&moving&&(k==='p'||k==='f'))await moving.ready;
   if(k==='p'){
    image=document.createElement('canvas');image.width=500;image.height=1000;drawPool(image.getContext('2d'))
   }else if(k==='f'){
    image=document.createElement('canvas');image.width=image.height=900;
    const fc=image.getContext('2d');fc.scale(.9,.9);drawBall(fc);
   }else{
-   image=new Image();image.fetchPriority=priority;
+   image=new Image();image.fetchPriority=priority;image.decoding='async';
    image.src=images[k].src;
+   if(background&&moving)await moving.ready;
    try{await image.decode()}catch{image=new Image();image.src=images[k].src+(images[k].src.includes('?')?'&':'?')+'retry=1';await image.decode()}
    if(!image.naturalWidth)throw Error(k);
    if(background&&moving)await moving.ready;
@@ -1373,6 +1366,19 @@ function geometry(k,img,sideways){
 }
 // One clock for the zoom, stacks and numbers. A small difference still gets a full reveal.
 const REVEAL_MS=3000;
+// Change only the next board's backing resolution. A lone hitch, pause or
+// shortcut never softens the art. Recover gradually after three clean rounds.
+const renderBudget={
+ limit:2,clean:0,
+ record({count,slow}){
+  if(count<24)return;
+  if(slow>count/5){
+   this.limit=Math.max(1.25,this.limit-.5);this.clean=0
+  }else if(slow<=count/20){
+   if(++this.clean>=3){this.limit=Math.min(2,this.limit+.25);this.clean=0}
+  }else this.clean=0
+ }
+};
 function revealEase(t){t=lohi(t);return t*t*(3-2*t)}
 function closeView(pair){return gapRatio(pair)<1.35}
 const pairWidths=new WeakMap();
@@ -1660,11 +1666,13 @@ function start(stage,ctx){
  const FADE_MS=200;
  const clockBar=timer.querySelector('i'),clockLabel=timer.querySelector('b');
  let resting=false,shownSeconds=-1;
- let layerDensity=0;
- // Optional local diagnostic. Count frame intervals, excluding pauses and shortcuts.
- const timing=typeof showTimings!=='undefined'&&showTimings?{ms:0,count:0,peak:0,skipped:false}:null;
+ let layerDensity=0,roundLimit=2,formula,nextFormula;
+ // Sample only active reveal frames. Show the numbers only on the diagnostic URL.
+ const timing={ms:0,count:0,peak:0,slow:0,skipped:false};
  let fadeElapsed=0,fadeLayers=null,detailScroll=null,confetti=null;
- function visibleProgress(){return ctx.calm()?Math.floor(p*4)/4:p}
+ // The system preference only suppresses decorative effects. The ruler,
+ // objects and numbers always move together on each animation frame.
+ const decorations=!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const active=()=>!paused&&!dead;
  const winner=()=>Number(mm(pair[1])>mm(pair[0])),right=()=>choice===winner();
  const ro=new ResizeObserver(()=>{if(active()&&board&&board.isConnected)fit()});ro.observe(stage);
@@ -1678,27 +1686,27 @@ function start(stage,ctx){
   return layer
  }
  function blend(){
-  if(!fadeLayers)fadeLayers=[still(visibleProgress(),elapsed),still(1,duration)];
+  if(!fadeLayers)fadeLayers=[still(p,elapsed),still(1,duration)];
   const t=lohi(fadeElapsed/FADE_MS);
   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,board.width,board.height);
   c.globalAlpha=1-t;c.drawImage(fadeLayers[0],0,0);
   // Add premultiplied colors so the common opaque pixels stay opaque.
   c.globalCompositeOperation='lighter';c.globalAlpha=t;c.drawImage(fadeLayers[1],0,0);
   c.restore();
-  $('.formula').style.opacity=1-t;$('.nextFormula').style.opacity=t;
-  timer.style.setProperty('--fill',String(revealEase(visibleProgress())*(1-t)+t))
+  formula.style.opacity=1-t;nextFormula.style.opacity=t;
+  timer.style.setProperty('--fill',String(revealEase(p)*(1-t)+t))
  }
  function frame(){
   if(!c)return;
   if(phase==='fade')return blend();
-  const split=paint(c,H,pair,units,visibleProgress(),elapsed,choice,phase==='ask'&&!ctx.calm()?S.bounce:0);
+  const split=paint(c,H,pair,units,p,elapsed,choice,phase==='ask'&&decorations?S.bounce:0);
   if(phase==='ask'&&stage.style.getPropertyValue('--split')!==split+'px')stage.style.setProperty('--split',split+'px');
-  if(phase==='move')timer.style.setProperty('--fill',String(revealEase(visibleProgress())));
+  if(phase==='move')timer.style.setProperty('--fill',String(revealEase(p)));
  }
  function fit(){
   const w=board.clientWidth||360,h=(board.clientHeight||390)*360/w;
   // Limit fill rate on high-density screens without changing the layout or the ruler.
-  const density=lohi((devicePixelRatio||1)*(board.getBoundingClientRect().width||360)/360,1,Math.min(2,Math.sqrt(850000/(360*h))));
+  const density=lohi((devicePixelRatio||1)*(board.getBoundingClientRect().width||360)/360,1,Math.min(roundLimit,Math.sqrt(850000/(360*h))));
   if(c&&c.canvas===board&&H===h&&layerDensity===density)return;
   fadeLayers=null;layerDensity=density;H=h;
   board.width=Math.round(360*density);board.height=Math.round(H*density);
@@ -1717,11 +1725,11 @@ function start(stage,ctx){
    if(remaining<=2500&&now-lastTick>115+remaining*.17){
     lastTick=now;alarmOff=now+78;soundBank.tick()
    }
-   timer.classList.toggle('beat',now<alarmOff&&!ctx.calm());
+   timer.classList.toggle('beat',now<alarmOff&&decorations);
   }
   // The two bounces alternate every 1.5 seconds. Paint the first settled
   // frame once and let the timer continue independently while the art is still.
-  const atRest=ctx.calm()||!S.bounce||elapsed%1500>=430;
+  const atRest=!decorations||!S.bounce||elapsed%1500>=430;
   if(!atRest||!resting)frame();
   resting=atRest;
   anim=requestAnimationFrame(count)
@@ -1737,20 +1745,22 @@ function start(stage,ctx){
   phase='move';stage.dataset.phase=phase;suspendPreparation();
   if(right()&&tough){
    soundBank.celebrate(final);
-   if(!ctx.calm())confetti=shower(stage,final)
+   if(decorations)confetti=shower(stage,final)
   }
   duration=REVEAL_MS;
   elapsed=0;p=0;time=performance.now();
   interfaceState();frame();anim=requestAnimationFrame(flight)
  }
  function finishReveal(){
+  if(!timing.skipped)renderBudget.record(timing);
   phase='done';p=1;elapsed=duration;fadeLayers=null;resumePreparation();
   frame();interfaceState();
  }
  function flight(now){
   if(!active()||(phase!=='move'&&phase!=='fade'))return;
   const delta=Math.max(0,now-time);time=Math.max(time,now);
-  if(timing&&phase==='move'&&delta>0){
+  if(phase==='move'&&delta>0){
+   if(delta>24)timing.slow++;
    timing.count++;timing.ms+=delta;timing.peak=Math.max(timing.peak,delta)
   }
   if(phase==='fade'){
@@ -1758,21 +1768,20 @@ function start(stage,ctx){
    if(fadeElapsed>=FADE_MS)return finishReveal();
    blend()
   }else{
-   const was=visibleProgress();
    elapsed+=Math.min(delta,80);p=lohi(elapsed/duration);
    if(p>=1)return finishReveal();
-   if(!ctx.calm()||visibleProgress()!==was){frame();setNumbers()}
+   frame();setNumbers()
   }
   anim=requestAnimationFrame(flight)
  }
  function quick(){
   if(!active()||phase!=='move')return;
   cancelAnimationFrame(anim);
-  if(timing)timing.skipped=true;
+  timing.skipped=true;
   phase='fade';fadeElapsed=0;time=performance.now();
   interfaceState();frame();anim=requestAnimationFrame(flight)
  }
- function setNumbers(eq=$('.formula'),progress=revealEase(visibleProgress())){
+ function setNumbers(eq=formula,progress=revealEase(p)){
   const txt=equation(pair,progress);
   if(txt===eq.textContent)return;
   eq.textContent=txt;
@@ -1808,16 +1817,16 @@ function start(stage,ctx){
   fast.hidden=ask;
   fast.setAttribute('aria-label',done?'Continue from result':fading?'Showing result':'Show result');
   fast.setAttribute('aria-disabled',String(fading));
-  $('.formula').style.opacity=1;
-  $('.nextFormula').hidden=!fading;
-  if(fading)setNumbers($('.nextFormula'),1);
+  formula.style.opacity=1;
+  nextFormula.hidden=!fading;
+  if(fading)setNumbers(nextFormula,1);
   if(ask){
    $('.spoken').textContent='Which is bigger? '+pair.map(k=>labels(k)+', '+spec(k).measure).join(' or ')+(S.timed?'? Seven seconds.':'?');
   }else setNumbers();
   if(done){
-   if(timing){
+   if(typeof showTimings!=='undefined'&&showTimings){
     const msg=document.createElement('div');msg.className='timings';
-    msg.textContent=timing.skipped?'Skipped · 200 ms fade':ctx.calm()?'Calm motion · held poses':
+    msg.textContent=timing.skipped?'Skipped · 200 ms fade':
      Math.round(1000*timing.count/Math.max(timing.ms,1))+' fps · longest gap '+Math.round(timing.peak)+' ms · '+(timing.ms/1000).toFixed(2)+' s';
     $('.plotArea').appendChild(msg)
    }
@@ -1826,7 +1835,7 @@ function start(stage,ctx){
    const line=pack&&ctx.practice?'Practice':bonus()&&!right()?'Free bonus!':right()?(final?sequence.length+' levels cleared!':tough?(pack?'Checkpoint!':'Tough level cleared!'):'Correct!'):'Same level, new pair';
    const bits=r<1.35?'Only '+formatDistance(delta)+' apart':r<2?formatDistance(delta)+' apart':'';
    $('.endline').innerHTML='<span class="'+(right()?'good':'bad')+'">'+line+'</span>'+(bits?'<span class="gapLabel">'+bits+'</span>':'');
-   $('.spoken').textContent=line+' '+$('.formula').textContent+'. '+pairFact(pair);
+   $('.spoken').textContent=line+' '+formula.textContent+'. '+pairFact(pair);
    ctx.primary(cleared()||pack&&ctx.practice?final||ctx.practice?'Home':'Next level':'Try again',advance);
   }else{
     ctx.primary('',null);timer.setAttribute('aria-hidden',String(!ask||!S.timed));foot.classList.toggle('wait',!ask);foot.classList.toggle('unlimited',ask&&!S.timed);
@@ -1836,7 +1845,8 @@ function start(stage,ctx){
   stage.innerHTML='<h1 class="headline"></h1><div class="equation"><span class="formula"></span><span class="formula nextFormula" aria-hidden="true" hidden></span><button class="info" aria-label="Show comparison details" aria-expanded="false">?</button></div>'+
    '<div class="plotArea"><canvas aria-hidden="true"></canvas>'+pair.map((k,j)=>'<button class="answer" data-answer="'+j+'" aria-label="'+labels(k)+' · '+spec(k).measure+'"></button>').join('')+'</div>'+
    '<button class="fast" aria-label="Show result"></button><div class="endline"></div><div class="detail" hidden><button aria-label="Close details">×</button><h2>How it adds up</h2><p class="explain"></p><div class="math"></div></div><span class="spoken" aria-live="polite"></span>';
-  board=$('canvas');c=null;resting=false;shownSeconds=-1;
+  board=$('canvas');formula=$('.formula');nextFormula=$('.nextFormula');
+  c=null;resting=false;shownSeconds=-1;
   // One click owns one action. A press spanning a phase change cannot advance.
   const fast=$('.fast');let pressed=null;
   fast.onpointerdown=e=>{if(e.isPrimary!==false)pressed=phase};
@@ -1875,7 +1885,8 @@ function start(stage,ctx){
  async function begin(){
    const request=++epoch;phase='load';stage.dataset.phase=phase;
    ctx.primary('',null);foot.classList.add('wait');foot.classList.remove('unlimited');
-   if(timing)Object.assign(timing,{ms:0,count:0,peak:0,skipped:false});
+   roundLimit=renderBudget.limit;
+   Object.assign(timing,{ms:0,count:0,peak:0,slow:0,skipped:false});
    choice=-1;elapsed=p=0;remaining=7000;c=board=fadeLayers=detailScroll=null;
    stage.innerHTML='<div class="pending" role="status">Loading…</div>';
    const sideways=pair.some(k=>uprightException.has(k));
@@ -1919,7 +1930,7 @@ function start(stage,ctx){
 ;
 const transit=AynShell.create({
  id:pack?'transit-shuffle-1':'transit-wib-scale-100',title:['Which is','bigger?'],levels:sequence,
- defaults:{sound:true,music:true,effects:true,musicVolume:75,fxVolume:80,track:'Science mix',ticks:true,cheer:true,timed:true,haptics:true,calm:false,bounce:5},
+ defaults:{sound:true,music:true,effects:true,musicVolume:75,fxVolume:80,track:'Science mix',ticks:true,cheer:true,timed:true,haptics:true,bounce:5},
  howTo:['Tap the larger real-life measurement. Check what each arrow measures.','Tap during the reveal to see the result. Tap again to continue.',pack?'Dots stand for tiny objects. The enlarged example shows what each dot represents.':'Miss or run out of time? Try a new pair at the same level.'],
  game:{start}
 });

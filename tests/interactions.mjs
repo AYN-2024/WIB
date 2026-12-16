@@ -11,8 +11,8 @@ const html = read(entry);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const end = script.indexOf('\n});', script.indexOf('const transit=AynShell.create('));
 assert.ok(end > 0, 'Game configuration not found');
-// Stop before page bootstrap. Retain both the Classic and Shuffle round implementations.
-const gameCode = new Script(script.slice(0, end + 4) + `
+// Skip asset loading when exercising the actual settings screen and both round implementations.
+const gameCode = new Script(script.slice(0, end + 4).replace('    boot();','    applySettings();') + `
   Math.random = () => .75;
   warm = k => {
     const {w,h,rotation}=images[k];
@@ -34,7 +34,7 @@ const flush = () => new Promise(setImmediate);
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-6,
   message + ' (expected ' + expected + ', got ' + actual + ')');
 
-async function round(shuffle, {level=0, calm=false, timed=true, custom=null}={}) {
+async function round(shuffle, {level=0, timed=true, custom=null, preferences=null}={}) {
   let now=10000, serial=0, next=0, complete=0, session, primary, lastPair;
   const frames=new Map(), sounds=[], paints=[], blends=[], errors=[], spends=[];
   const remaining=()=>({mix:0,free:data.decks[0].map((_,i)=>i).slice(level),cycle:1});
@@ -83,6 +83,7 @@ async function round(shuffle, {level=0, calm=false, timed=true, custom=null}={})
       set innerHTML(s){content=s;for(const child of children.values())child.isConnected=false;children.clear()},
       textContent:'',offsetHeight:460,clientWidth:360,clientHeight:390,
       getBoundingClientRect:()=>({width:360,height:390,top:0,left:0}),
+      toggleAttribute:noop,replaceChildren(){this.innerHTML=''},
       getContext(){return ctx??=ctx2D(this)},
       setAttribute:(k,v)=>attrs.set(k,String(v)),getAttribute:k=>attrs.get(k)??null,removeAttribute:k=>attrs.delete(k),
       remove(){this.isConnected=false},appendChild(child){children.set(++serial,child);child.isConnected=true;return child},
@@ -106,9 +107,15 @@ async function round(shuffle, {level=0, calm=false, timed=true, custom=null}={})
     return element;
   }
   const root=el(),stage=el(), $=k=>stage.querySelector(k);
+  const matchMedia=q=>({matches:!!preferences?.reduce&&q.includes('prefers-reduced-motion')});
+  const window={matchMedia,addEventListener:noop};
+  let shellRoot;
   const {transit,mm,equation,REVEAL_MS}=gameCode.runInNewContext({
-    window:{},AynShell:{create:cfg=>cfg},testPack:pack,audioSpy,
-    performance:{now:()=>now},devicePixelRatio:2,document:{createElement:el},
+    window,matchMedia,AynShell:{create:cfg=>cfg},testPack:pack,audioSpy,
+    localStorage:{getItem:()=>JSON.stringify({settings:preferences?.saved}),setItem:noop},
+    document:{createElement:el,body:{appendChild:node=>{shellRoot=node}},addEventListener:noop},
+    location:{hostname:'localhost',search:''},URLSearchParams,getComputedStyle:()=>({}),
+    performance:{now:()=>now},devicePixelRatio:2,
     ResizeObserver:class {observe(){}disconnect(){}},
     requestAnimationFrame:f=>{frames.set(++serial,f);return serial},cancelAnimationFrame:id=>frames.delete(id),
     console:{error:e=>errors.push(e),warn:noop,log:noop},
@@ -117,8 +124,20 @@ async function round(shuffle, {level=0, calm=false, timed=true, custom=null}={})
       ctx.canvas.progress=p;lastPair=Array.from(pair);paints.push({p,canvas:ctx.canvas,time:now});
     }
   });
+  let shellContext={};
+  if(preferences){
+    // Keep the real storage migration, controls and round options. Substitute only the display.
+    const shell=window.AynShell.create({...transit,game:{start:(_,ctx)=>{shellContext=ctx}}});
+    shell.show('settings');
+    const controls=shellRoot.querySelector('.ayn-ui').querySelector('#stage').innerHTML;
+    assert.match(controls,/data-pref="timed"/);
+    assert.doesNotMatch(controls,/data-pref="calm"|calm motion/i,'No switch for held poses');
+    shell.show('game');
+    assert.equal(shellContext.settings.haptics,false,'Restore other saved settings');
+    assert.ok(!('calm' in shellContext.settings || 'motionChosen' in shellContext.settings));
+  }
   session=transit.game.start(stage,{
-    levelIndex:level,store:{},practice:!!custom,lengthTest:custom,settings:{...transit.defaults,timed,calm},calm:()=>calm,
+    ...shellContext,levelIndex:level,store:{},practice:!!custom,lengthTest:custom,settings:{...transit.defaults,...shellContext.settings,timed},
     primary:(label,fn)=>{primary={label,fn}},complete:()=>complete++,save:noop,haptic:noop,
     next:()=>{next++;session.destroy()}
   });
@@ -187,15 +206,14 @@ async function naturalTest(shuffle){
   r.tap(r.fast);assert.equal(r.advanced,1);
 }
 
-async function shortcutTest(shuffle,position,{pause=false,calm=false,via='board',level=0}={}){
-  const r=await round(shuffle,{calm,level});
+async function shortcutTest(shuffle,position,{pause=false,via='board',level=0}={}){
+  const r=await round(shuffle,{level});
   r.answer();assert.equal(r.phase,'move');
   const delay=position==='late'?r.duration-1:position;
   r.motion(delay);
   assert.equal(r.phase,'move');
   const from=r.paints.at(-1).p,prevText=r.$('.formula').textContent;
-  const visible=calm?Math.floor(4*delay/r.duration)/4:delay/r.duration;
-  near(from,visible,'Crossfade starts from the last visible pose');
+  near(from,delay/r.duration,'Crossfade starts from the last visible pose');
   if(delay>=300)r.elapseWithoutFrame(7);
   if(via==='key')r.key('Enter');else r.tap(r.fast);
   assert.equal(r.phase,'fade','A reveal tap must start a crossfade');
@@ -322,7 +340,22 @@ for(const shuffle of [true,false]){
   await shortcutTest(shuffle,0);
   await shortcutTest(shuffle,417,{pause:true});
   await shortcutTest(shuffle,'late');
-  await shortcutTest(shuffle,950,{calm:true});
+  for(const [hz,preferences] of [
+    [30,{saved:{haptics:false,calm:true,motionChosen:true}}],
+    [60,{saved:{haptics:false},reduce:true}],
+    [120,{saved:{haptics:false,calm:true},reduce:true}]
+  ]){
+    const r=await round(shuffle,{preferences});
+    const start=r.at,board=r.$('canvas'),width=board.width;
+    r.answer();
+    for(let frame=1;frame<=3*hz;frame++){
+      const ms=frame*1000/hz;
+      r.tick(start+ms-r.at);
+      assert.equal(board.width,width,'Keep a stable canvas during motion');
+      near(r.paints.at(-1).p,ms/3000,'Saved settings and OS preferences must leave reveal progress continuous');
+    }
+    assert.equal(r.phase,'done');r.session.destroy();
+  }
   await shortcutTest(shuffle,135,{via:'primary'});
   await shortcutTest(shuffle,350,{via:'key'});
   await shortcutTest(shuffle,250,{level:1});

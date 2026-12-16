@@ -45,6 +45,7 @@ const { transit, mm, equation, pairFact, REVEAL_MS, revealEase, closeView, gapRa
       celebrate: final => celebrations.push(!!final)}
   });
 const {levels, defaults, game} = transit;
+assert.ok(!('calm' in defaults), 'Only continuous reveals are supported');
 assert.deepEqual([...homePoster().matchAll(/<image href="([^"]+)"/g)].map(m => m[1]),
   [images.b.src, images.g.src], 'Home poster should reuse the in-game bus and giraffe');
 // Same scale, separate reference planes. Read the real SVG viewBoxes so
@@ -129,7 +130,7 @@ function tick(t) {
   const callbacks = [...frames]; frames.clear();
   for (const render of callbacks) render(now);
 }
-async function exercise(levelIndex, {calm = false, stall = false, pause = false, shortcut = null} = {}) {
+async function exercise(levelIndex, {stall = false, pause = false, shortcut = null} = {}) {
   const pair = levels[levelIndex];
   const winner = Number(mm(pair[1]) > mm(pair[0])), tough = levelIndex % 5 === 4;
   const claps = celebrations.length, sprays = showers.length;
@@ -150,7 +151,7 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false,
   now = 0;
   const settings = stall ? {...defaults, speed: 200, notes: true} : defaults;
   let advance, actionLabel, advanced = false;
-  const launch = () => game.start(stage, {levelIndex, settings, store: {}, calm: () => calm,
+  const launch = () => game.start(stage, {levelIndex, settings, store: {},
     primary: (label, action) => { actionLabel = label; advance = action; }, complete: noop, save: noop, haptic: noop,
     next: () => { advanced = true; session.destroy(); }});
   if (!levelIndex || levelIndex === 4) {
@@ -180,7 +181,7 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false,
   buttons[winner].onclick();
   const checkEffects = () => {
     assert.equal(celebrations.length, claps + Number(tough), 'Clap once on the correct tough tap');
-    assert.equal(showers.length, sprays + Number(tough && !calm), 'Confetti once on tap unless calm');
+    assert.equal(showers.length, sprays + Number(tough), 'Confetti once on a correct tough tap');
   };
   checkEffects();
   const shower = showers[sprays];
@@ -228,8 +229,7 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false,
       assert.ok(shower.isConnected, 'Resume restores the original particles');
       checkEffects();
     }
-    const expected = calm ? Math.floor(t / 750) / 4 : t / 3000;
-    assert.equal(progress, expected, `Level ${levelIndex+1} at ${t} ms`);
+    assert.equal(progress, t / REVEAL_MS, `Level ${levelIndex+1} at ${t} ms`);
     if (t % 750 === 0) assert.equal(nodes['.formula'].textContent, equation(pair, revealEase(progress)));
   }
   tick(now + 9); // 2,999 ms of visible motion
@@ -250,11 +250,9 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false,
   assert.equal(frames.size, 0, 'No stale frames after Next or Home');
 }
 for (const index of levels.keys()) await exercise(index);
-await exercise(1, {calm: true});
 await exercise(1, {stall: true});
-for (const shortcut of ['tap', 'Enter', ' ']) await exercise(1, {shortcut, calm: shortcut === ' '});
+for (const shortcut of ['tap', 'Enter', ' ']) await exercise(1, {shortcut});
 assert.deepEqual(celebrations, [...Array(19).fill(false), true], 'Celebrate tough wins, flag the finale');
-await exercise(4, {calm: true});
 await exercise(4, {pause: true});
 await exercise(99, {pause: true});
 
@@ -285,4 +283,4 @@ for (const final of [false, false, true]) score.celebrate(final);
 score.configure({sound: false}); score.celebrate();
 score.configure({sound: true, fxVolume: 0}); score.celebrate(true);
 assert.deepEqual(played, [C, D, C, D, D], 'Alternate C/D and always end on D');
-console.log('Classic passed cover art, 100 questions, timer, retry, three-second reveal, 200 ms crossfade, calm, stalls, bus framing and applause.');
+console.log('Classic passed cover art, 100 questions, timer, retry, continuous three-second reveal, 200 ms crossfade, stalls, bus framing and applause.');
