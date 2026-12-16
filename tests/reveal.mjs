@@ -11,32 +11,38 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 
 // Execute the shipped game. Substitute the shell, renderer and clock, leaving the real round logic intact.
 const script = read(file).toString().match(/<script>([\s\S]*?)<\/script>/)[1];
+// Inject the test doubles just inside the game factory. Do not load the Shuffle network assets.
+const config = script.indexOf('const transit=AynShell.create(');
+const end = script.indexOf('\n});', config);
+assert.ok(config >= 0 && end > config, 'Could not find the game factory');
 let now, progress;
 const celebrations = [], showers = [], frames = new Set(), noop = () => {};
-function confettiCanvas() {
+function canvas() {
   const c = {setAttribute: noop, remove() { this.isConnected = false; }, fills: 0};
-  const context = {scale: noop, clearRect: noop, save: noop, restore: noop, translate: noop,
+  const context = {canvas: c, setTransform: noop, scale: noop, clearRect: noop, save: noop, restore: noop, translate: noop,
     rotate: noop, fillRect() { c.fills++; }};
   c.getContext = () => context;
-  showers.push(c);
   return c;
 }
 const { transit, mm, equation, pairFact, REVEAL_MS, revealEase, closeView, gapRatio, homePoster, images, geometry, render } =
-  runInNewContext(script + `
+  runInNewContext(script.slice(0, end + 4) + `
     Math.random = () => .75;
     warm = k => ({width: images[k].w, height: images[k].h});
     ahead = () => {};
     const render = paint;
     paint = recordFrame;
     soundBank = audioSpy;
-    ({transit, mm, equation, pairFact, REVEAL_MS, revealEase, closeView, gapRatio, homePoster, images, geometry, render})
+    return {transit, mm, equation, pairFact, REVEAL_MS, revealEase, closeView, gapRatio, homePoster, images, geometry, render};
+    }
+    startWIB(null)
   `, {
     window: {}, AynShell: {create: cfg => cfg}, devicePixelRatio: 1,
     ResizeObserver: class { observe() {} disconnect() {} },
-    document: {createElement: confettiCanvas}, performance: {now: () => now},
+    document: {createElement: canvas}, performance: {now: () => now},
     requestAnimationFrame: f => { frames.add(f); return f; }, cancelAnimationFrame: f => frames.delete(f),
-    recordFrame: (c, h, pair, units, p) => { progress = p; return 180; },
-    audioSpy: {tick: noop, verdict: noop, stop: noop, celebrate: final => celebrations.push(!!final)}
+    recordFrame: (c, h, pair, units, p) => { c.canvas.pose = progress = p; return 180; },
+    audioSpy: {tick: noop, verdict: noop, stop: noop, begin: noop, frame: noop, end: noop,
+      celebrate: final => celebrations.push(!!final)}
   });
 const {levels, defaults, game} = transit;
 assert.deepEqual([...homePoster().matchAll(/<image href="([^"]+)"/g)].map(m => m[1]),
@@ -79,7 +85,7 @@ assert.equal(revealEase(1), 1);
 assert.equal(revealEase(.25), .15625, 'Expected cubic smoothstep');
 for (let n = 1; n <= 100; n++) assert.ok(revealEase(n/100) > revealEase((n-1)/100));
 assert.ok(revealEase(1e-5) < 1e-9 && 1 - revealEase(1 - 1e-5) < 1e-9, 'Ease at both endpoints');
-assert.ok(!/Speed up|\.onclick\s*=\s*quick|tap to speed/i.test(script), 'Tap-to-skip shortcut returned');
+assert.doesNotMatch(script, /Speed up|tap to speed/i, 'The old speed boost should stay retired');
 
 // Run the level 5 renderer. Track translations and rectangular clips in canvas coordinates.
 function checkBus(pair, height, t) {
@@ -123,36 +129,48 @@ function tick(t) {
   const callbacks = [...frames]; frames.clear();
   for (const render of callbacks) render(now);
 }
-async function exercise(levelIndex, {calm = false, stall = false, pause = false} = {}) {
+async function exercise(levelIndex, {calm = false, stall = false, pause = false, shortcut = null} = {}) {
   const pair = levels[levelIndex];
   const winner = Number(mm(pair[1]) > mm(pair[0])), tough = levelIndex % 5 === 4;
   const claps = celebrations.length, sprays = showers.length;
   assert.equal(closeView(pair), gapRatio(pair) < 1.35);
-  const buttons = [{}, {}], nodes = {};
+  const buttons = [{}, {}], nodes = {}, layers = [];
+  const display = canvas();
+  display.getContext().drawImage = function(image) { layers.push([image.pose, this.globalAlpha]); };
   const stage = {
-    offsetHeight: 460, appendChild(canvas) { canvas.isConnected = true; },
+    offsetHeight: 460, appendChild(node) {
+      if (node.className === 'confetti' && !showers.includes(node)) showers.push(node);
+      node.isConnected = true;
+    },
     dataset: {}, closest: () => stage, querySelectorAll: () => buttons,
-    querySelector: key => nodes[key] ??= {...stage}, setAttribute: noop,
+    querySelector: key => nodes[key] ??= {...stage, style: {...stage.style}, hidden: key === '.detail'}, setAttribute: noop,
     style: {setProperty: noop, getPropertyValue: noop}, classList: {add: noop, remove: noop, toggle: noop},
-    getBoundingClientRect: () => ({width: 360}), getContext: () => ({setTransform: noop})
+    getBoundingClientRect: () => ({width: 360}), getContext: display.getContext
   };
   now = 0;
   const settings = stall ? {...defaults, speed: 200, notes: true} : defaults;
-  let advance, advanced = false;
+  let advance, actionLabel, advanced = false;
   const launch = () => game.start(stage, {levelIndex, settings, store: {}, calm: () => calm,
-    primary: (_, action) => advance = action, complete: noop, save: noop, haptic: noop,
+    primary: (label, action) => { actionLabel = label; advance = action; }, complete: noop, save: noop, haptic: noop,
     next: () => { advanced = true; session.destroy(); }});
   if (!levelIndex || levelIndex === 4) {
     const timeout = launch();
     await new Promise(setImmediate);
     tick(6999); assert.equal(stage.dataset.phase, 'ask');
     tick(7000); assert.equal(stage.dataset.phase, 'timeout');
+    assert.match(stage.innerHTML, /class="obj late"/, 'Clock snail belongs to timeouts');
     timeout.destroy(); now = 0;
     const miss = launch();
     await new Promise(setImmediate);
     buttons[1 - winner].onclick();
     for (let i = 0; i < 60; i++) tick(now + 50);
     assert.equal(stage.dataset.phase, 'done');
+    assert.equal(actionLabel, 'Try again');
+    assert.doesNotMatch(stage.innerHTML, /class="obj late"/, 'No clock snail for a wrong answer');
+    advance();
+    await new Promise(setImmediate);
+    assert.equal(stage.dataset.phase, 'ask');
+    assert.equal(advanced, false, 'A miss should retry the same level');
     miss.destroy(); now = 0;
     assert.equal(celebrations.length, claps, 'No applause on timeout or miss');
     assert.equal(showers.length, sprays, 'No confetti on timeout or miss');
@@ -169,8 +187,33 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false}
   if (shower) assert.ok(shower.fills > 0, 'Confetti painted in the tap frame');
   buttons[winner].onclick();
   checkEffects();
-  assert.ok(!nodes['.fast']?.onclick, 'Unexpected fast-forward control');
-  for (const key of ['Enter', ' ']) session.key({key, target: {matches: () => false}, preventDefault: noop});
+  const fast = nodes['.fast'];
+  assert.equal(fast.hidden, false);
+  if (shortcut) {
+    for (let i = 0; i < 17; i++) tick(now + 50);
+    const frozen = progress;
+    const tap = () => { fast.onpointerdown({isPrimary: true}); fast.onclick(); };
+    if (shortcut === 'tap') tap();
+    else session.key({key: shortcut, target: {matches: () => false}, preventDefault: noop});
+    assert.equal(stage.dataset.phase, 'fade');
+    tick(now + 100);
+    assert.deepEqual(layers.slice(-2), [[frozen, .5], [1, .5]], 'Crossfade between stationary frames');
+    assert.ok(!advance, 'No Next action during the crossfade');
+    tick(now + 99);
+    assert.equal(stage.dataset.phase, 'fade', 'Still transitioning at 199 ms');
+    fast.onpointerdown({isPrimary: true});
+    tick(now + 1);
+    assert.equal(stage.dataset.phase, 'done', 'Final frame at 200 ms');
+    fast.onclick();
+    assert.equal(advanced, false, 'A tap started during the crossfade cannot advance');
+    assert.equal(nodes['.formula'].textContent, equation(pair, 1));
+    tick(now + 5000);
+    assert.equal(advanced, false, 'Result waits for a new tap');
+    tap();
+    assert.ok(advanced);
+    assert.equal(frames.size, 0);
+    return;
+  }
   if (stall) {
     tick(510);
     assert.equal(progress, 80 / 3000, 'A stalled frame should advance only 80 ms');
@@ -182,7 +225,7 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false}
       assert.equal(frames.size, 0);
       assert.equal(shower.isConnected, false);
       session.resume();
-      assert.equal(shower.isConnected, levelIndex === 99, 'Only finale keeps its original particles');
+      assert.ok(shower.isConnected, 'Resume restores the original particles');
       checkEffects();
     }
     const expected = calm ? Math.floor(t / 750) / 4 : t / 3000;
@@ -209,6 +252,7 @@ async function exercise(levelIndex, {calm = false, stall = false, pause = false}
 for (const index of levels.keys()) await exercise(index);
 await exercise(1, {calm: true});
 await exercise(1, {stall: true});
+for (const shortcut of ['tap', 'Enter', ' ']) await exercise(1, {shortcut, calm: shortcut === ' '});
 assert.deepEqual(celebrations, [...Array(19).fill(false), true], 'Celebrate tough wins, flag the finale');
 await exercise(4, {calm: true});
 await exercise(4, {pause: true});
@@ -241,4 +285,4 @@ for (const final of [false, false, true]) score.celebrate(final);
 score.configure({sound: false}); score.celebrate();
 score.configure({sound: true, fxVolume: 0}); score.celebrate(true);
 assert.deepEqual(played, [C, D, C, D, D], 'Alternate C/D and always end on D');
-console.log('Passed: Cover art, 100 questions, timer, three-second reveal, calm, stalls, bus framing and applause.');
+console.log('Classic passed cover art, 100 questions, timer, retry, three-second reveal, 200 ms crossfade, calm, stalls, bus framing and applause.');
