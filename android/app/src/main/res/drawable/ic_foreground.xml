@@ -1,0 +1,3 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+ <item android:gravity="center" android:width="62dp" android:height="43dp" android:drawable="@drawable/transit_bus"/>
+</layer-list>
