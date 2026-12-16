@@ -9,7 +9,7 @@ Pick the bigger measurement in seven seconds. Watch the smaller object become th
 - [Play Shuffle](https://ayn-2024.github.io/WIB/) with 454 objects and 227 levels. Each pass uses every object once, counting misses and retries. Then the game remixes the pairs. Some measurements are still under review.
 - Each three-second reveal updates the objects, ruler and numbers together on every animation frame. Tap during a reveal for a 200 ms crossfade. Tap the finished result to continue. Tap the question mark to see the measurements.
 - If a device repeatedly misses frames, the game can reduce the drawing resolution between rounds. It raises it again after smooth rounds. The system's reduced motion preference suppresses decorative effects like confetti. [Check frame timing](https://ayn-2024.github.io/WIB/?stats=1) on the result screen after a full reveal.
-- A wrong choice shows a red cross. The clock snail appears when time runs out. Try again keeps the level and deals a fresh pair. Free bonus rounds advance even if missed.
+- A wrong choice briefly shows a small red cross above your pick. The comparison plays and stays on screen until you tap. The clock snail appears when time runs out. Try again keeps the level and deals a fresh pair. Free bonus rounds advance even if missed.
 - Pause hides the objects and labels. Resume restores the round and remaining time.
 - Choose a pair lets you try any two different sizes without using a turn. Dots represent tiny copies, with one enlarged example alongside.
 - [Classic](https://ayn-2024.github.io/WIB/?classic=1) keeps its original 100 levels and saved progress. Its second level compares a football with an Olympic pool.

@@ -277,27 +277,39 @@ async function shortcutTest(shuffle,position,{pause=false,via='board',level=0}={
 }
 
 async function missTest(shuffle){
-  const r=await round(shuffle),initial=r.pair;
-  r.answer(false);
-  if(shuffle){
-    const checkMiss=()=>{
-      assert.equal(r.phase,'miss');assert.equal(r.primary.label,'Try again');
-      assert.doesNotMatch(r.stage.innerHTML,/class="obj late"|late\.webp|Time.s up/i,'Wrong picks must not look like timeouts');
+  for(const skip of [false,true]){
+    const r=await round(shuffle),initial=r.pair;
+    r.answer(false);
+    assert.equal(r.phase,'move','A wrong tap starts the same animated comparison');
+    assert.doesNotMatch(r.stage.innerHTML,/missMark|late\.webp|Time.s up/i);
+    r.motion(425);
+    near(r.paints.at(-1).p,425/r.duration,'Continuous motion after a miss');
+    r.session.pause();r.tick(5000);r.session.resume();
+    near(r.paints.at(-1).p,425/r.duration,'Pause preserves the comparison');
+    if(skip){
+      r.tap(r.fast);r.tick(199);assert.equal(r.phase,'fade');
+    }else{
+      r.motion(r.duration-426);assert.equal(r.phase,'move');
+    }
+    r.tick(1);
+    const checkResult=()=>{
+      assert.equal(r.phase,'done');assert.equal(r.primary.label,'Try again');
       assert.equal(r.completed,0);assert.equal(r.advanced,0);
+      assert.equal(r.sound('celebrate').length,0);
+      assert.equal(r.$('.equation').hidden,false);assert.equal(r.$('.info').hidden,false);
+      assert.equal(r.$('.formula').textContent,r.finalText,'Use the normal comparison formula');
+      assert.doesNotMatch(r.stage.innerHTML,/missMark|late\.webp|Time.s up/i);
     };
-    checkMiss();
-    r.session.pause();r.tick(5000);r.session.resume();checkMiss();
-    assert.deepEqual(r.spends,[deckSize-1],'A pause must not use the retry pair');
-    r.primary.fn();
-  }else{
-    assert.equal(r.phase,'move');
-    r.tap(r.fast);r.tick(200);assert.equal(r.phase,'done');
-    assert.equal(r.primary.label,'Try again');r.tap(r.fast);
+    checkResult();
+    r.tick(15000);checkResult();
+    r.session.pause();r.tick(5000);r.session.resume();checkResult();
+    if(shuffle)assert.deepEqual(r.spends,[deckSize-1],'Wait for a separate tap before retrying');
+    if(skip)r.tap(r.fast);else r.primary.fn();
+    await flush();assert.equal(r.phase,'ask');assert.equal(r.advanced,0);assert.equal(r.completed,0);
+    assert.ok(!r.pair.some(k=>initial.includes(k)),'A wrong answer must draw a fresh pair');
+    if(shuffle)assert.deepEqual(r.spends,[deckSize-1,deckSize-2]);
+    r.session.destroy();
   }
-  await flush();assert.equal(r.phase,'ask');assert.equal(r.advanced,0);assert.equal(r.completed,0);
-  assert.ok(!r.pair.some(k=>initial.includes(k)),'A wrong answer must draw a fresh pair');
-  if(shuffle)assert.deepEqual(r.spends,[deckSize-1,deckSize-2]);
-  r.session.destroy();
 }
 
 async function shuffleCases(){

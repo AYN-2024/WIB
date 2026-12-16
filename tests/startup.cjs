@@ -95,9 +95,24 @@ const run=async()=>{
   const sizes=first.map(label=>spans.get(label));
   assert.ok(sizes.every(Number.isFinite)&&sizes[0]!==sizes[1]);
   await answers.nth(sizes[0]<sizes[1]?0:1).tap();
-  await s.waitForSelector('#stage[data-phase=miss]');
-  assert.equal(await s.locator('#stage img.late, #mainAction .ayn-mark-arrow').count(),0);
-  assert.match(await s.locator('#mainAction').innerText(),/try again/i);
+  await s.waitForSelector('#stage[data-phase=move] canvas');
+  await s.locator('#stage .fast').tap();
+  await s.waitForSelector('#stage[data-phase=done]');
+  const result=async()=>{
+    assert.equal(await s.locator('#stage img.late, #stage .missMark, #mainAction .ayn-mark-arrow').count(),0);
+    assert.equal(await s.locator('#stage canvas').isVisible(),true);
+    assert.equal(await s.locator('.equation .info').isVisible(),true);
+    assert.match(await s.locator('#mainAction').innerText(),/try again/i);
+    return s.locator('.equation .formula:visible').innerText();
+  };
+  const formula=await result();
+  assert.match(formula,/×/);
+  await s.getByRole('button',{name:'Pause',exact:true}).tap();
+  await s.waitForSelector('#stage.pause');
+  assert.equal(await s.locator('#stage canvas, #stage .equation').count(),0);
+  await s.locator('#mainAction').tap();
+  await s.waitForSelector('#stage[data-phase=done]');
+  assert.equal(await result(),formula);
   await s.locator('#mainAction').tap();
   await s.waitForSelector('#stage[data-phase=ask]');
   assert.equal(await s.locator('#rail').getAttribute('aria-label'),level);

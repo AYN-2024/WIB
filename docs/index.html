@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r9"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
+<!doctype html><html lang="en"><head><base href="./wib/"><meta name="application-version" content="wib-shuffle-20261216-r10"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fcf7ec"><link rel="icon" href="data:,"><link rel="preload" href="img/g.svg?480cdd4" as="image"><link rel="preload" href="img/b.svg?f1b9b20" as="image"><title>Which is bigger? • AYN Beirut</title><style>@font-face{font-family:"Barlow Condensed";font-weight:900;src:url(font-110828.ttf) format("truetype")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(font-109912.ttf) format("truetype")}
 @font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(font-136704.ttf) format("truetype")}/* AYN Shell Kit · style D "Arcade x AYN" · PORTRAIT v0.3
    Portrait-first: the UI lives in a 360-unit-wide frame that scales to the screen width
@@ -444,7 +444,6 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 .ayn .fast{inset:0;z-index:2}
 #progress.unlockTip{color:#993316}
 .game .timings{position:absolute;top:0;left:0;right:0;text-align:center;font:700 12px/1.1 Arial;color:#444;pointer-events:none}
-.game .missMark{width:min(72cqh,68cqw);height:auto;aspect-ratio:1}
 .modeButton{display:flex;align-items:center;justify-content:center;color:var(--ink);border:1.8px solid var(--ink);padding:8px 10px;min-height:42px;gap:9px;line-height:1;font:900 19px var(--font);border-radius:11px;text-decoration:none;background:#fffdf5;margin:0 0 11px;box-shadow:0 2px var(--ink)}
 .modeButton b{font:700 14px var(--font);color:#056550;letter-spacing:.5px}
 .modeButton:active{transform:translateY(2px);box-shadow:none}
@@ -1740,8 +1739,7 @@ function start(stage,ctx){
   timer.classList.remove('beat','urgent');foot.classList.add('wait');
   if(cleared()){ctx.complete();if(right())ctx.haptic(16)}else if(choice!==2)ctx.haptic([15,30,15]);
   soundBank.verdict(right(),tough);
-  if(choice===2&&!bonus()){phase='timeout';return retryScreen()}
-  if(draw&&!cleared()){phase='miss';return retryScreen()}
+  if(choice===2&&!bonus()){phase='timeout';return timeout()}
   phase='move';stage.dataset.phase=phase;suspendPreparation();
   if(right()&&tough){
    soundBank.celebrate(final);
@@ -1789,18 +1787,15 @@ function start(stage,ctx){
   if(size!==eq.style.fontSize)eq.style.fontSize=size;
  }
  function advance(){
-  if(!active()||!['done','timeout','miss'].includes(phase))return;
+  if(!active()||!['done','timeout'].includes(phase))return;
   if(cleared()||pack&&ctx.practice)return ctx.next();
   if(draw){draw=pack.peek(idx,draw.tier);pair=draw.pair.slice()}
   else pair=prepared||retryPair(idx,pair,recent);
   prepared=null;begin()
  }
- function retryScreen(){
-  const expired=phase==='timeout';
-  stage.dataset.phase=phase;board=c=null;
-  const art=expired?picture('late',209):
-   '<svg class="missMark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="63" r="54" fill="#151719"/><circle cx="60" cy="58" r="53" fill="#cc391f" stroke="#151719" stroke-width="3"/><path d="M39 37l42 42M81 37L39 79" fill="none" stroke="#fcf7ec" stroke-width="12" stroke-linecap="round"/></svg>';
-  stage.innerHTML='<h1>'+(expired?'Time’s up!':'Oops!')+'</h1><div class="retrymsg">Same level, new pair</div><div class="feature">'+art+'</div><div class="endline">Level '+padN(idx+1)+'</div>';
+ function timeout(){
+  stage.dataset.phase='timeout';board=c=null;
+  stage.innerHTML='<h1>Time’s up!</h1><div class="retrymsg">Same level, new pair</div><div class="feature">'+picture('late',209)+'</div><div class="endline">Level '+padN(idx+1)+'</div>';
   foot.classList.remove('wait');ctx.primary(pack&&ctx.practice?'Home':'Try again',advance)
  }
  function dismiss(){
@@ -1913,7 +1908,7 @@ function start(stage,ctx){
    fadeLayers=null;
    foot.classList.remove('wait','unlimited')
   },
-  resume(){if(dead||!paused)return;paused=false;if(phase==='load')begin();else if(phase==='timeout'||phase==='miss')retryScreen();else{mountBoard();confetti?.resume()}},
+  resume(){if(dead||!paused)return;paused=false;if(phase==='load')begin();else if(phase==='timeout')timeout();else{mountBoard();confetti?.resume()}},
   destroy(){dead=true;resumePreparation();cancelAnimationFrame(anim);confetti?.pause();ro.disconnect();soundBank.stop();foot.classList.remove('wait','unlimited')},
   dismiss,
   key(e){
@@ -1922,7 +1917,7 @@ function start(stage,ctx){
    const k=e.key.toLowerCase();
    if(phase==='ask'&&['1','2','a','b','arrowleft','arrowright'].includes(k))answer(+['2','b','arrowright'].includes(k));
    else if(['enter',' '].includes(k)&&!e.target.matches('button')){
-    if(phase==='move')quick();else if(phase==='done'||phase==='timeout'||phase==='miss')advance();else return;
+    if(phase==='move')quick();else if(phase==='done'||phase==='timeout')advance();else return;
    }else return;e.preventDefault()
   }
  }
