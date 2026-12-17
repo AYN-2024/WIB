@@ -1,0 +1,53 @@
+/* The playtest entry points stay inside the scaled game. The editor uses
+   native viewport units so the text field and keyboard work on small phones. */
+#rail .noteMenu {
+  height:38px; background:var(--mint); border:2px solid var(--ink); border-radius:19px;
+  padding:0 16px; box-shadow:0 2px var(--ink); font:900 19px/1 var(--font)
+}
+#foot:has(.noteAction) #mainAction { width:calc(100% - 109px) }
+#foot .ayn-btn.noteAction { position:absolute; right:0; top:0; width:100px; padding:0; font-size:22px; border:2.7px solid var(--ink) }
+#noteSheet {
+  box-sizing:border-box; position:fixed; margin:auto; width:min(440px,96vw); max-width:none;
+  max-height:94vh; max-height:94dvh; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--page); color:var(--ink); border:2.5px solid var(--ink); border-radius:20px;
+  padding:16px 18px 18px; font:15px/1.35 Arial,sans-serif; box-shadow:0 5px var(--ink)
+}
+#noteSheet::backdrop { background:#15181799 }
+#noteSheet * { box-sizing:border-box }
+#noteSheet .noteTop, #noteSheet .noteBar { display:flex; align-items:center; justify-content:space-between; gap:10px }
+#noteSheet h2 { margin:0; font:900 26px/1.12 var(--font); outline:none }
+#noteSheet p { margin:7px 0 12px; overflow-wrap:anywhere }
+#noteSheet .notePair { font:bold 19px/1.17 Arial; letter-spacing:-.6px; margin:7px 0 }
+#noteSheet .notePrevious, #noteSheet .noteStatus { color:#51514a; font-size:14px }
+#noteSheet .noteError { color:#ac260e; font-weight:bold }
+#noteSheet button {
+  background:#fffdf6; border:1.6px solid var(--ink); border-radius:10px; color:var(--ink);
+  min-height:42px; padding:6px 9px; font:700 18px/1.1 var(--font);
+  cursor:pointer; touch-action:manipulation
+}
+#noteSheet button:focus-visible, #noteSheet textarea:focus-visible { outline:3px solid #00766f; outline-offset:2px }
+#noteSheet .noteTop button { min-height:36px; width:36px; border-radius:50%; padding:0; font:24px/1 Arial }
+#noteSheet fieldset { border:0; padding:0; margin:14px 0; min-width:0 }
+#noteSheet legend, #noteSheet .noteLabel { padding:0; font:bold 15px/1.2 Arial; margin:0 0 7px }
+#noteSheet .noteLabel { margin-top:18px }
+#noteSheet .noteRatings { display:grid; grid-template-columns:1fr 1fr; gap:7px }
+#noteSheet .noteTags { display:flex; flex-wrap:wrap; gap:6px }
+#noteSheet .noteTags button { border-radius:20px; min-height:36px; border-width:1px; font-size:16px }
+#noteSheet button[aria-pressed="true"] { background:var(--ink); color:var(--page) }
+#noteSheet .noteTags button[aria-pressed="true"] { background:var(--mint); color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink) }
+#noteSheet textarea {
+  display:block; width:100%; resize:vertical; border-radius:10px; padding:10px;
+  background:#fffefb; color:var(--ink); border:1.6px solid var(--ink); font:16px/1.3 Arial
+}
+#noteSheet .noteGold { background:var(--yellow); box-shadow:0 3px var(--ink); font-size:20px; flex:1 }
+#noteSheet .full { width:100% }
+#noteSheet .noteBar button { min-width:30%; min-height:46px }
+#noteSheet .noteRow { display:block; width:100%; text-align:left; padding:10px 12px; margin:0 0 8px; font:15px/1.32 Arial; overflow-wrap:anywhere }
+#noteSheet .noteRow strong, #noteSheet .noteRow small { display:block }
+#noteSheet .noteRow strong { font:700 18px/1.2 var(--font); color:#00574c; margin-bottom:3px }
+#noteSheet .noteRow small { color:#4a4941; font-size:14px; margin-top:4px; white-space:pre-line }
+@media(max-width:365px),(max-height:660px) {
+  #noteSheet { padding:10px 12px 13px }
+  #noteSheet fieldset { margin:10px 0 }
+  #noteSheet .noteTags button { padding:5px 8px }
+}

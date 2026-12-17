@@ -476,7 +476,7 @@ h1{margin:0;font:900 42px/1.05 Arial,sans-serif;letter-spacing:-2.4px}
 .game:is([data-phase=move],[data-phase=fade]) .fast{bottom:calc(0px - var(--bottom) - var(--btn) - 9px)}
 .fetchFail{width:min(90%,350px);margin:18vh auto;color:#151719;text-align:center;font:700 19px Arial}
 </style></head><body><script>
-function startWIB(pack){
+function startWIB(pack,review=null){
 const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.search).get('stats')==='1';
 (function (global) {
   "use strict";
@@ -619,6 +619,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
       soundBank.unlock(primed);primed=null;soundIcon()
     };
     function primary(label,fn){
+      review?.clear();
       primaryAction=fn;const b=get('#mainAction'),f=get('#foot');
       f.classList.toggle('time',!label);b.disabled=!label;b.setAttribute('aria-hidden',String(!label));b.tabIndex=label?0:-1;
       b.innerHTML=label?'<span>'+label+'</span>'+(label==='Try again'?'':sail()):'';
@@ -638,6 +639,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
       get('#menu').setAttribute('aria-label',name==='game'?'Pause':name==='pause'?'Resume game':name==='menu'?'Open menu':'Back');
       const el=get('#stage');el.removeAttribute('data-phase');el.className=name;el.replaceChildren();
       if(name==='game')numberRail();
+      if(name==='menu'||name==='pause')review?.menu(center);
       return el
     }
     function back(){
@@ -777,7 +779,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
     }
     root.addEventListener('click',gesture,true);
     root.addEventListener('pointerup',gesture,true);
-    document.addEventListener('keydown',e=>{if(e.repeat||e.target.matches('input,select')&&e.key!=='Escape')return;gesture(e);
+    document.addEventListener('keydown',e=>{if(review?.open||e.repeat||e.target.matches('input,select')&&e.key!=='Escape')return;gesture(e);
       if(current==='splash')return;
       if(e.key==='Escape'){e.preventDefault();if(current==='game'&&run&&run.dismiss())return;back()}else if(current==='game'&&run&&run.key)run.key(e)});
     const hide=()=>{if(current==='game')show('pause');soundBank.pause()};
@@ -1674,6 +1676,7 @@ function start(stage,ctx){
  const decorations=!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const active=()=>!paused&&!dead;
  const winner=()=>Number(mm(pair[1])>mm(pair[0])),right=()=>choice===winner();
+ let attempt=null;
  const ro=new ResizeObserver(()=>{if(active()&&board&&board.isConnected)fit()});ro.observe(stage);
  // Cache two stills so that shortening the reveal never speeds up its motion.
  function still(progress,age){
@@ -1736,6 +1739,20 @@ function start(stage,ctx){
  function answer(j){
   if(!active()||phase!=='ask')return;
   cancelAnimationFrame(anim);choice=S.timed&&performance.now()>=deadline?2:j;
+  // Capture the actual draw before a retry can change it. No UI or storage in flight.
+  if(review){
+   const now=performance.now();
+   attempt={
+    id:review.makeId(),at:new Date().toISOString(),level:idx+1,practice:!!ctx.practice,
+    mix:draw?.mix??null,cycle:draw?.cycle??null,row:draw?.index??null,tier:draw?.tier??null,
+    pair:pair.map(k=>{
+     const {id,name,measure,mm,unit,example,familiar,grade}=spec(k);
+     return {id,name,measure,mm,unit,example,familiar,grade}
+    }),
+    ratio:gapRatio(pair),choice,outcome:choice===2?'timeout':right()?'correct':'wrong',
+    timed:S.timed,elapsedMs:Math.round(S.timed?lohi(7000-deadline+now,0,7000):Math.max(0,now-time))
+   }
+  }
   timer.classList.remove('beat','urgent');foot.classList.add('wait');
   if(cleared()){ctx.complete();if(right())ctx.haptic(16)}else if(choice!==2)ctx.haptic([15,30,15]);
   soundBank.verdict(right(),tough);
@@ -1796,7 +1813,8 @@ function start(stage,ctx){
  function timeout(){
   stage.dataset.phase='timeout';board=c=null;
   stage.innerHTML='<h1>Time’s up!</h1><div class="retrymsg">Same level, new pair</div><div class="feature">'+picture('late',209)+'</div><div class="endline">Level '+padN(idx+1)+'</div>';
-  foot.classList.remove('wait');ctx.primary(pack&&ctx.practice?'Home':'Try again',advance)
+  foot.classList.remove('wait');ctx.primary(pack&&ctx.practice?'Home':'Try again',advance);
+  review?.result(foot,attempt)
  }
  function dismiss(){
   if(!$('.detail')||$('.detail').hidden)return false;
@@ -1832,6 +1850,7 @@ function start(stage,ctx){
    $('.endline').innerHTML='<span class="'+(right()?'good':'bad')+'">'+line+'</span>'+(bits?'<span class="gapLabel">'+bits+'</span>':'');
    $('.spoken').textContent=line+' '+formula.textContent+'. '+pairFact(pair);
    ctx.primary(cleared()||pack&&ctx.practice?final||ctx.practice?'Home':'Next level':'Try again',advance);
+   review?.result(foot,attempt);
   }else{
     ctx.primary('',null);timer.setAttribute('aria-hidden',String(!ask||!S.timed));foot.classList.toggle('wait',!ask);foot.classList.toggle('unlimited',ask&&!S.timed);
   }
@@ -1945,8 +1964,9 @@ if(!androidHost&&params.get('classic')!=='1'&&params.get('shuffle')!=='0'&&param
   }catch{return null}
  };
  const write=state=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}};
- Promise.all([import(new URL('bank/shuffle.js?v=23.1',document.baseURI).href),fetch('./bank/index.json?v=23.1').then(r=>{if(!r.ok)throw Error('Unavailable pack');return r.json()})])
- .then(([lib,data])=>startWIB(lib.createDeck(data,read,write))).catch(e=>{
+ const review=params.get('review')==='1'?import(new URL('review.js?v=1',document.baseURI).href).then(m=>m.createReview()):null;
+ Promise.all([import(new URL('bank/shuffle.js?v=23.1',document.baseURI).href),fetch('./bank/index.json?v=23.1').then(r=>{if(!r.ok)throw Error('Unavailable pack');return r.json()}),review])
+ .then(([lib,data,notes])=>startWIB(lib.createDeck(data,read,write),notes)).catch(e=>{
   console.error(e);document.body.innerHTML='<div class="fetchFail">Couldn’t load Shuffle.<br><a class="modeButton" href="../">Try again</a><a class="modeButton" href="../?classic=1">Classic</a></div>'
  })
 }else startWIB(null)

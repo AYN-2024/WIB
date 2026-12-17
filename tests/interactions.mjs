@@ -24,7 +24,7 @@ const gameCode = new Script(script.slice(0, end + 4).replace('    boot();','    
   paint = (...args) => { recordPaint(...args); return draw(...args); };
   return {transit, mm, equation, REVEAL_MS};
 }
-startWIB(testPack)
+startWIB(testPack,testReview)
 `, {filename:entry.pathname});
 const {createDeck} = await import('data:text/javascript;base64,' + Buffer.from(read('wib/bank/shuffle.js')).toString('base64'));
 const data = JSON.parse(read('wib/bank/index.json'));
@@ -34,7 +34,7 @@ const flush = () => new Promise(setImmediate);
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-6,
   message + ' (expected ' + expected + ', got ' + actual + ')');
 
-async function round(shuffle, {level=0, timed=true, custom=null, preferences=null}={}) {
+async function round(shuffle, {level=0, timed=true, custom=null, preferences=null, review=null}={}) {
   let now=10000, serial=0, next=0, complete=0, session, primary, lastPair;
   const frames=new Map(), sounds=[], paints=[], blends=[], errors=[], spends=[];
   const remaining=()=>({mix:0,free:data.decks[0].map((_,i)=>i).slice(level),cycle:1});
@@ -111,7 +111,7 @@ async function round(shuffle, {level=0, timed=true, custom=null, preferences=nul
   const window={matchMedia,addEventListener:noop};
   let shellRoot;
   const {transit,mm,equation,REVEAL_MS}=gameCode.runInNewContext({
-    window,matchMedia,AynShell:{create:cfg=>cfg},testPack:pack,audioSpy,
+    window,matchMedia,AynShell:{create:cfg=>cfg},testPack:pack,testReview:review,audioSpy,
     localStorage:{getItem:()=>JSON.stringify({settings:preferences?.saved}),setItem:noop},
     document:{createElement:el,body:{appendChild:node=>{shellRoot=node}},addEventListener:noop},
     location:{hostname:'localhost',search:''},URLSearchParams,getComputedStyle:()=>({}),
@@ -312,6 +312,54 @@ async function missTest(shuffle){
   }
 }
 
+async function reviewCases(){
+  let serial=0;
+  const results=[];
+  const review={makeId:()=>String(++serial),clear:noop,open:false,
+    result:(foot,attempt)=>results.push({foot,attempt})};
+  const r=await round(true,{level:4,review});
+  const first=r.pair;
+  r.tick(1080);r.session.pause();r.tick(15000);r.session.resume();
+  r.tick(410);r.elapseWithoutFrame(9);r.answer(false);
+  r.motion(425);r.tap(r.fast);r.tick(199);
+  assert.equal(results.length,0,'Wait for the final frame before offering feedback');
+  r.tick(1);
+  assert.equal(results.length,1);
+  const {foot,attempt:miss}=results[0];
+  assert.equal(foot,r.root.querySelector('#foot'));
+  assert.equal(miss.level,5);assert.equal(miss.practice,false);
+  assert.deepEqual([miss.mix,miss.cycle,miss.row,miss.timed],[0,1,4,true]);
+  assert.equal(miss.tier,data.decks[0][4][2]);
+  assert.equal(miss.outcome,'wrong');
+  assert.equal(miss.elapsedMs,1499,'Measure the actual tap and exclude pause and reveal time');
+  assert.deepEqual(Array.from(miss.pair,o=>o.id),first,'Keep the displayed order');
+  for(const {id,name,measure,mm} of miss.pair){
+    assert.deepEqual([name,measure,mm],data.records[Number(id.slice(1))].slice(0,3));
+  }
+  assert.ok(miss.pair[miss.choice].mm<miss.pair[1-miss.choice].mm);
+  near(miss.ratio,miss.pair[1-miss.choice].mm/miss.pair[miss.choice].mm,'Record the actual size ratio');
+  r.session.pause();r.tick(5000);r.session.resume();
+  assert.equal(results.length,2);assert.equal(results[1].attempt,miss,'Reuse the same attempt on resume');
+  assert.equal(r.primary.label,'Try again');r.primary.fn();await flush();
+  r.tick(7000);
+  const timeout=results[2].attempt;
+  assert.equal(timeout.level,miss.level);assert.notEqual(timeout.id,miss.id);
+  assert.equal(timeout.outcome,'timeout');assert.equal(timeout.choice,2);assert.equal(timeout.elapsedMs,7000);
+  assert.deepEqual(Array.from(timeout.pair,o=>o.id),r.pair);
+  assert.deepEqual(Array.from(miss.pair,o=>o.id),first,'A retry must not overwrite the prior pair');
+  assert.notEqual(timeout.row,miss.row);
+  r.session.pause();r.session.resume();assert.equal(results[3].attempt,timeout);
+  assert.deepEqual(r.spends,[deckSize-5,deckSize-6]);assert.equal(r.completed,0);
+  r.session.destroy();
+  const custom=['W00317','W00256'],p=await round(true,{review,custom,timed:false});
+  p.tick(8000);p.answer();p.motion(p.duration);
+  const practice=results[4].attempt;
+  assert.equal(practice.practice,true);assert.equal(practice.outcome,'correct');
+  assert.equal(practice.elapsedMs,8000);assert.equal(practice.timed,false);assert.equal(practice.tier,null);
+  assert.deepEqual(Array.from(practice.pair,o=>o.id),custom);
+  assert.deepEqual(p.spends,[]);p.session.destroy();
+}
+
 async function shuffleCases(){
   const bonusLevel=data.decks[0].findIndex(p=>p[2]===3);
   assert.ok(bonusLevel>=0);
@@ -373,6 +421,7 @@ for(const shuffle of [true,false]){
   await shortcutTest(shuffle,250,{level:1});
   if(shuffle){
     await shuffleCases();
+    await reviewCases();
     await shortcutTest(true,355,{level:data.decks[0].findIndex(([a,b])=>a===189||b===189)});
   }
   console.log((shuffle?'Shuffle':'Classic')+' passed timer, retry, pause, reveal, 200 ms shortcut and separate advance checks.');

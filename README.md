@@ -21,6 +21,14 @@ Pick the bigger measurement in seven seconds. Watch the smaller object become th
 - Music starts once loading finishes when the device permits it. If the browser asks for interaction, tap the yellow speaker or Play. A saved mute preference is respected.
 - The Android test build remains on Classic. It waits for audio focus and pauses on interruption.
 
+## Playtest notes
+
+[Play Shuffle with notes](https://ayn-2024.github.io/WIB/?review=1) shares normal progress and draws. Use **Choose a pair** to try a comparison without spending a turn.
+
+- Tap **+ Note** after a reveal or timeout. Rate how the pair felt, flag any problems or type a comment. Saving leaves you on the result. A retry gets its own note.
+- Open **My notes** on the home or pause screen to edit saved comments, catch up on the last 12 results in this tab or **Export CSV**. Only saved notes are exported. They stay in this browser until site data is cleared. There is no automatic submission.
+- The export includes the actual pair in display order, what was measured, the selected answer, active answer time and the previous Shuffle pair when available. The size tier comes from the deck. The difficulty rating comes from the player. Practice is marked separately.
+
 ## Android testing
 
 The APK is a test build for Android 8 or later. It uses the separate application ID com.aynbeirut.wib.qa and version code 2. Its SHA-256 is 2a7c9386bb4302349b0066288b56eca8668722ffe199c1e786bd1db1d47f2988.
@@ -31,7 +39,7 @@ Open the android directory in Android Studio with SDK 36 for development. Gradle
 
 Serve docs over HTTP with `python -m http.server 8000 --directory docs` and open http://localhost:8000/. Opening the HTML directly from disk can prevent the browser from loading the audio data.
 
-Run `node tests/reveal.mjs`, `node tests/interactions.mjs`, `node tests/sprites.mjs`, `node tests/shuffle.mjs` and `node tests/migration.mjs` for the game, sound, timing, image cache and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
+Run `node tests/reveal.mjs`, `node tests/interactions.mjs`, `node tests/review.mjs`, `node tests/sprites.mjs`, `node tests/shuffle.mjs` and `node tests/migration.mjs` for the game, notes, sound, timing, image cache and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
 
 Run `python tools/ramp.py` to reproduce and compare the twelve decks. The Batch 23 build used NumPy 2.3.5 and SciPy 1.17.0. Matching runs offline so the game only has to select the next pair. If a future batch changes the decks, migrate the saved row indices and update the cache keys together.
 
