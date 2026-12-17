@@ -6,7 +6,10 @@ Pick the bigger measurement in seven seconds. Watch the smaller object become th
 
 ## Web game · Shuffle
 
-- [Play Shuffle](https://ayn-2024.github.io/WIB/) with 454 objects and 227 levels. Each pass uses every object once, counting misses and retries. Then the game remixes the pairs. Some measurements are still under review.
+- [Play Shuffle](https://ayn-2024.github.io/WIB/) with 624 levels and 1,248 objects. The game uses 1,247 draft measurements from Batches 1–23 and a one-metre reference stick. The sizes are still under review.
+- Each full pass uses every object once, counting misses and retries. The game then chooses a different mix from 12 prepared decks. Left and right are randomized.
+- The opening deck has 250 Obvious, 345 Normal, 25 Hard and 4 Extreme comparisons. Extreme rounds are free bonuses. Every fifth level is a checkpoint, followed by an easier comparison. The gaps generally get smaller as you progress.
+- Your previous clears carry over. The first pass after upgrading skips objects already seen. If the remaining catalogue count is even, the extra reference stick waits for the next full pass.
 - Each three-second reveal updates the objects, ruler and numbers together on every animation frame. Tap during a reveal for a 200 ms crossfade. Tap the finished result to continue. Tap the question mark to see the measurements.
 - If a device repeatedly misses frames, the game can reduce the drawing resolution between rounds. It raises it again after smooth rounds. The system's reduced motion preference suppresses decorative effects like confetti. [Check frame timing](https://ayn-2024.github.io/WIB/?stats=1) on the result screen after a full reveal.
 - A wrong choice briefly shows a small red cross above your pick. The comparison plays and stays on screen until you tap. The clock snail appears when time runs out. Try again keeps the level and deals a fresh pair. Free bonus rounds advance even if missed.
@@ -28,6 +31,8 @@ Open the android directory in Android Studio with SDK 36 for development. Gradle
 
 Serve docs over HTTP with `python -m http.server 8000 --directory docs` and open http://localhost:8000/. Opening the HTML directly from disk can prevent the browser from loading the audio data.
 
-Run `node tests/reveal.mjs`, `node tests/interactions.mjs`, `node tests/sprites.mjs` and `node tests/shuffle.mjs` for the game, sound, timing, image cache and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
+Run `node tests/reveal.mjs`, `node tests/interactions.mjs`, `node tests/sprites.mjs`, `node tests/shuffle.mjs` and `node tests/migration.mjs` for the game, sound, timing, image cache and object checks. Run `node tests/startup.cjs` with Playwright and its Chromium build installed for controlled network, audio and retry tests.
+
+Run `python tools/ramp.py` to reproduce and compare the twelve decks. The Batch 23 build used NumPy 2.3.5 and SciPy 1.17.0. Matching runs offline so the game only has to select the next pair. If a future batch changes the decks, migrate the saved row indices and update the cache keys together.
 
 AYN Beirut · [Font licences](docs/wib/licenses.txt)

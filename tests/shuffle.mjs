@@ -12,10 +12,15 @@ const pack=createDeck(data,()=>null,()=>{});
 const game=pack=>vm.runInNewContext(body+';({sequence,paint,geometry,mm,images,equation,labels,pairFact,gapRatio,uprightException})',{pack});
 const classic=game(null), shuffle=game(pack);
 assert.equal(classic.sequence.length,100);
-assert.equal(shuffle.sequence.length,227);
+assert.equal(shuffle.sequence.length,624);
+assert.equal(pack.ids.length,1248);
+assert.equal(data.decks.length,12);
+assert.equal(new Set(pack.ids).size,1248);
 for(const id of pack.ids){
- assert(existsSync(new URL(shuffle.images[id].src,assets)),id+' has no artwork');
- assert(![382,396,443,451,459,463,466].includes(+id.slice(1)));
+ const file=new URL(shuffle.images[id].src,assets);
+ assert(existsSync(file),id+' has no artwork');
+ assert.equal(readFileSync(file).length,shuffle.images[id].bytes,'Correct loading weight for '+id);
+ assert(![270,302,342,382,396,402,427,436,443,451,459,463,466,541].includes(+id.slice(1)));
 }
 let maximum=0,total=0,dotted=0,grouped=0;
 const noop=()=>{};
@@ -50,6 +55,15 @@ function verify(game,pair,H,t,expected){
 }
 for(const pair of classic.sequence)for(const t of [0,.5,1])verify(classic,pair,360,t);
 for(const [n,deck] of data.decks.entries()){
+ assert.equal(deck.length,624);
+ for(const [i,[a,b,t]] of deck.entries()){
+  const [s,l]=[data.records[a],data.records[b]].sort((x,y)=>x[2]-y[2]);
+  const ratio=l[2]/s[2];
+  assert.equal(t,ratio>=4?0:ratio>=1.35?1:ratio>=1.1?2:3);
+  if(s[5]==='C'||l[5]==='C')assert((l[6]??l[2])/(s[7]??s[2])>=3);
+  if(i%5===4)assert(t===1||t===2,'Checkpoints should be normal or hard');
+  if(i%5===0)assert.equal(t,0,'Start each block with a breather');
+ }
  let state={mix:n,free:deck.map((_,k)=>k),cycle:1},seen=new Set();
  let q=createDeck(data,()=>state,o=>state=JSON.parse(JSON.stringify(o)));
  for(let i=0;i<deck.length;i++){
@@ -60,7 +74,7 @@ for(const [n,deck] of data.decks.entries()){
   assert(!/NaN|undefined|Infinity/.test(shuffle.equation(pair,1)+shuffle.pairFact(pair)));
   for(const p of [pair,pair.slice().reverse()])for(const t of [0,.25,.5,.75,1])verify(shuffle,p,350,t);
  }
- assert.equal(seen.size,454);assert.equal(q.remaining,0);assert.equal(q.peek(0).cycle,2)
+ assert.equal(seen.size,1248);assert.equal(q.remaining,0);assert.equal(q.peek(0).cycle,2)
 }
 for(const p of [['W00015','W00016'],['W00032','W00063'],['W00189','W00209']])for(const h of [280,350,470,690]){
  for(const t of [0,.2,.4,.6,.8,1])verify(shuffle,p,h,t,t===1);
