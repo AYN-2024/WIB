@@ -8,19 +8,30 @@ android {
         applicationId 'com.aynbeirut.wib'
         minSdk 26
         targetSdk 36
-        versionCode 2
-        versionName '0.9.1'
+        versionCode 3
+        versionName '0.10.0'
     }
+    // Staged outside the web tree. The pack verifier refuses private fixtures for release.
     sourceSets {
-        // Bundle the exact files published by GitHub Pages.
-        main.assets.srcDirs = ['../../docs']
+        debug.assets.srcDir layout.buildDirectory.dir('wib/debug')
+        release.assets.srcDir layout.buildDirectory.dir('wib/release')
     }
     buildTypes {
-        debug { applicationIdSuffix '.qa' }
+        debug { applicationIdSuffix '.dev'; versionNameSuffix '-dev' }
         release { minifyEnabled false }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+['debug','release'].each { variant ->
+    def stage = tasks.register("stageWib${variant.capitalize()}", Exec) {
+        workingDir rootProject.projectDir
+        commandLine 'node', 'tools/stage.cjs', variant, layout.buildDirectory.dir("wib/$variant").get().asFile.absolutePath
+    }
+    tasks.configureEach { task ->
+        if (task.name == "merge${variant.capitalize()}Assets") task.dependsOn stage
     }
 }

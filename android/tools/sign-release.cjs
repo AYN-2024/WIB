@@ -1,0 +1,23 @@
+// Owner workstation only. Passwords go directly to the JDK's interactive prompt.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{execFileSync:exec}=require('node:child_process');
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+const [input,output,key,alias]=process.argv.slice(2);
+assert(input&&output&&key&&alias&&process.env.BUNDLETOOL,'Expected unsigned.aab signed.aab keystore alias and BUNDLETOOL');
+const bundle=(file,...args)=>exec('java',['-jar',process.env.BUNDLETOOL,...args,'--bundle='+file],{encoding:'utf8'});
+const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
+assert(!fs.existsSync(output),'Use a fresh output name');
+assert(!fs.realpathSync(key).startsWith(path.resolve(__dirname,'../..')+path.sep),'Keep credentials outside git');
+const manifest=bundle(input,'dump','manifest');
+assert.match(manifest,/package="com\.aynbeirut\.wib"/);
+assert.match(manifest,/android:versionCode="3"/);
+assert.match(manifest,/android:versionName="0\.10\.0"/);
+assert.doesNotMatch(manifest,/android:debuggable="true"|android.permission.INTERNET|com.android.vending.BILLING/);
+const raw=exec('unzip',['-p',input,'base/assets/wib/bank/index.json'],{maxBuffer:8388608});
+const pack=JSON.parse(raw);
+assert(pack.private===false&&pack.ownerApproved===true&&sha(raw)===process.env.WIB_APPROVED_SHA256,'Missing catalogue approval');
+bundle(input,'validate');
+exec('jarsigner',['-keystore',key,'-signedjar',output,input,alias],{stdio:'inherit'});
+exec('jarsigner',['-verify',output],{stdio:'inherit'});
+bundle(output,'validate');
+console.log('Verified AAB SHA-256',sha(fs.readFileSync(output)));

@@ -22,7 +22,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Local Transit comparison build. No remote pages, JavaScript bridge, or network permission. */
+/** Local scored session. No remote pages, JavaScript bridge, or network permission. */
 public final class MainActivity extends Activity {
     private static final String HOST="appassets.androidplatform.net";
     private static final String PAGE="https://"+HOST+"/index.html";
@@ -100,7 +100,10 @@ public final class MainActivity extends Activity {
         focused=false;
         focusSession++;
         publishAudioFocus();
-        if(view!=null)view.onPause();
+        if(view!=null){
+            view.evaluateJavascript("window.pauseWib && window.pauseWib()",null);
+            view.onPause();
+        }
         if(audioRequest!=null)audio.abandonAudioFocusRequest(audioRequest);
         audioRequest=null;
         super.onPause();
@@ -120,7 +123,7 @@ public final class MainActivity extends Activity {
     }
     private void goBack(){
         if(view==null){finish();return;}
-        view.evaluateJavascript("(()=>{if(typeof transit==='undefined'||['splash','menu'].includes(transit.state.screen))return false;document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true})()",
+        view.evaluateJavascript("window.backWib ? window.backWib() : false",
             used->{if(!"true".equals(used)&&!isFinishing())finish();});
     }
     @Override public void onBackPressed(){goBack();}
@@ -140,7 +143,7 @@ public final class MainActivity extends Activity {
         @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
             Uri u=req.getUrl();String path=u.getPath();
             if(!"https".equals(u.getScheme())||!HOST.equals(u.getAuthority())||!"GET".equals(req.getMethod())
-                ||path==null||!path.matches("/(?:index\\.html|wib/(?:img/)?[A-Za-z0-9_.-]+)")||path.contains(".."))return empty();
+                ||path==null||!path.matches("/(?:index\\.html|wib/(?:[a-z0-9_-]+\\.(?:css|js|txt|ttf)|bank/(?:index\\.json|art/[A-Za-z0-9_-]+\\.(?:webp|png|svg))))"))return empty();
             String ext=path.substring(path.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
             String mime;
             switch(ext){
@@ -148,6 +151,7 @@ public final class MainActivity extends Activity {
                 case "svg":mime="image/svg+xml";break;
                 case "ttf":mime="font/ttf";break;
                 case "png":mime="image/png";break;
+                case "css":mime="text/css";break;
                 case "js":mime="application/javascript";break;
                 case "json":mime="application/json";break;
                 case "jpg":case "jpeg":mime="image/jpeg";break;
