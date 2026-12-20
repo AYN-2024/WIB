@@ -25,32 +25,42 @@
 #rule{margin:8px 0 10px;font-size:14px}#help{font-size:13px}#strip{min-height:60px}#help strong{color:#a81f3c}#oldText{color:#006556;font-weight:650}#ref{font-size:17px}#mainName{min-width:0}#name{overflow-wrap:anywhere}
 @media(max-width:760px){header>div{padding:8px 0;gap:6px}.brand{font-size:15px}#groups button{padding:6px 8px;font-size:12px;min-height:34px}.nav{gap:5px}#pick{font-size:13px;padding-inline:6px}.nav button{padding:6px 9px}#cards{grid-template-columns:repeat(auto-fill,minmax(115px,1fr))}#gallery{padding:12px}#gTitle{font-size:16px}#filter{min-width:100px}#saved{display:none}#rule{font-size:13px}}
 @media(max-width:535px){header>div{justify-content:center}.brand{display:none}#groups{width:100%}#groups button{flex:1;font-size:14px;white-space:nowrap}.nav .fill{display:none}#browse{font-size:13px}#count{font-size:12px}#pick{max-width:none}.actions button{font-size:12px}.measure{font-size:12px}}
+#picks{display:flex;gap:6px;margin:10px 0 0}
+#picks button{flex:1;min-width:0;font-size:14px;line-height:1.1;padding:10px 2px;min-height:42px}
+#picks [aria-pressed=true]{background:#ab1936;color:white;border-color:#ab1936}
+#find{background:#e0f4ed;color:#075b50;border-color:#92c6ba}
+#help{margin:8px 0;line-height:1.45}
+#board.aim{cursor:crosshair!important}
+#pins{font-size:13px;line-height:1.4;margin-top:8px;color:#633544;font-variant-numeric:tabular-nums}
+@media(max-width:450px){#picks button{font-size:13px}}
 </style>
 <header><div><div class=brand><b>WIB</b> Height workshop</div><div class=row id=groups><button id=sphere>01 · Spheres</button><button id=base>02 · With a base</button></div></div></header>
 <main>
 <div class=nav><button id=browse>Gallery</button><button id=prev aria-label="Previous object">←</button><select id=pick aria-label="Choose object"></select><button id=next aria-label="Next object">→</button><b id=count></b><div class=fill></div><span id=saved></span></div>
-<dialog id=gallery><div class=row><h2 class=fill id=gTitle></h2><button id=close>Close</button></div><div class=row style="margin:12px 0"><input class=fill id=filter type=search placeholder="Find a name or W-ID" aria-label="Search this category"><span class=muted id=result></span></div><div id=cards></div></dialog>
+<dialog id=gallery><div class=row><h2 class=fill id=gTitle></h2><button id=close>Close</button></div><div class=row style="margin:12px 0"><input class=fill id=filter type=search placeholder="Find a name or W-ID" aria-label="Search this category"><span class=muted id=result></span></div><label id=priorityLabel style="display:flex;gap:7px;align-items:center;margin-bottom:10px"><input type=checkbox id=priority><span id=priorityCount></span></label><div id=cards></div></dialog>
 <div id=strip aria-label="Object gallery"></div>
 <div class=layout><section class=panel>
 <div class="row top"><div><small id=wid></small><h1 id=name></h1></div><div class=measure id=span></div></div>
 <div class=frame><canvas id=board width=1500 height=1100 tabindex=0 aria-label="Draggable object and vertical measurement stick. Select a part below and use the direction buttons or keyboard arrows."></canvas></div>
+<div id=picks><button id=setT aria-pressed=false>Set top</button><button id=setB aria-pressed=false>Set bottom</button><button id=find>Find edges</button></div>
+<p id=help aria-live=polite></p>
 <div class="row actions"><button class=primary id=fit>Fit diameter</button><button id=center>Through centre</button><div class=fill></div><button id=undo>Undo</button><button id=reset>Reset</button></div>
-<p id=help><strong>Drag either flat end</strong> to set the top or bottom. Drag the line to move the stick. Drag the object to reposition it.</p>
+
 <div class="row opts"><label>Snap <select id=snap><option value=20>1 square</option><option value=5>¼ square</option><option value=1>Fine · 1/20</option><option value=0>Off</option></select></label><label><input id=grid type=checkbox checked>Grid</label><label><input id=link type=checkbox checked>Move together</label><label><input id=old type=checkbox><span id=oldText>B23 span</span></label></div>
 <div class="steps hint"><select id=part aria-label="Part to nudge"><option value=arrow>Stick</option><option value=ball>Object</option><option value=top>Top</option><option value=bottom>Bottom</option></select><button data-k=ArrowLeft aria-label="Move left">←</button><button data-k=ArrowUp aria-label="Move up">↑</button><button data-k=ArrowDown aria-label="Move down">↓</button><button data-k=ArrowRight aria-label="Move right">→</button><span class=muted> Nudge selection</span></div>
 </section>
 <aside>
 <section class=panel><div class=row><h2 class=fill>Object reference</h2><span class=red id=badge>Draft</span></div>
 <div id=rule></div><div class=readings><div><small>Top</small><b class=red id=y1></b></div><div><small>Bottom</small><b class=red id=y2></b></div></div>
-<p id=alignment class=dark></p><p class="muted hint">0% is the visible top. 100% is the visible bottom. The game can place its arrow separately. Grid squares are drawing units only.</p>
+<div id=pins></div><p id=alignment class=dark></p><p class="muted hint">0% is the visible top. 100% is the visible bottom. The game can place its arrow separately. Grid squares are drawing units only.</p>
 <button id=refButton hidden>Use the tennis-ball reference</button><textarea class=note id=note maxlength=800 placeholder="Add a note…" aria-label="Note about this placement"></textarea>
 <details id=placementInfo><summary>Preview placement text</summary><pre id=textPreview></pre></details>
 <button class="primary block" id=copy>Copy placement</button>
 <div class=row style="margin-top:8px;gap:7px"><button class=fill id=png>Save PNG</button><button class=fill id=export>Export edits</button></div>
 <div id=status role=status></div>
-<p class=muted>Paste the placement in chat or attach the PNG. Export edits to share several objects together.</p>
+<p class=muted>Export edits once to share all exceptions. No need to paste each placement.</p>
 </section>
-<section class=panel><small>Original reference · read only</small><p id=feature></p><div id=ref></div><p id=variant></p><p class="muted hint" id=basis></p><p class="red hint" id=warning></p><details><summary>Artwork reference</summary><p id=sourceText></p><p id=filename></p><p id=sourceLink></p></details></section>
+<section class=panel><small>Original reference · read only</small><p id=feature></p><div id=ref></div><p id=variant></p><p class="muted hint" id=basis></p><p class="red hint" id=warning></p><details><summary>Artwork reference</summary><p id=sourceText></p><p id=filename></p><p id=sourceLink></p><button id=original>Save drawing only (PNG)</button></details></section>
 </aside></div>
 <footer>B23 r11 · Object review. Drawings are fitted to the grid for placement only. A visible outline may differ from the physical endpoints. Moving a guide never changes a physical value or approves a measurement. Your notes and placements stay in this browser until you share them.</footer>
 </main>
@@ -63,28 +73,43 @@ const extent=x=>{let [l,t,r,b]=x.box;return tall(x)*(r-l)/(2*(b-t))};
 const lim=x=>Math.ceil((extent(x)+15)/20)*20;
 const half=()=>tall(obj)/2;
 
-const start=()=>({x:240,y:220,a:440,t:80,b:360,note:''}),round=n=>+n.toFixed(5),clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),snap=n=>step?Math.round(n/step)*step:n,near=(a,b)=>Math.abs(a-b)<.0001;
+const start=()=>({x:240,y:220,a:440,t:80,b:360,tx:null,bx:null,note:''}),round=n=>+n.toFixed(5),clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),snap=n=>step?Math.round(n/step)*step:n,near=(a,b)=>Math.abs(a-b)<.0001;
 let states={},historyMap={},idx=0,obj,img,s,drag=null,step=20,loaded=false,canStore=true;
-try{let saved={...JSON.parse(localStorage.getItem('wib.ws03.spheres.01.34')||'{}'),...JSON.parse(localStorage.getItem(storeKey)||'{}')};for(let x of all){let q=saved[x.id];if(q&&q.sha===x.sha&&['x','y','a','t','b'].every(k=>Number.isFinite(q[k]))&&typeof q.note==='string'&&q.x>=lim(x)&&q.x<=600-lim(x)&&q.y>=tall(x)/2+20&&q.y<=420-tall(x)/2&&q.a>=40&&q.a<=560&&q.t>=20&&q.b<=420&&q.b-q.t>=20)states[x.id]={...q}}}catch{canStore=false}
+try{let saved={...JSON.parse(localStorage.getItem('wib.ws03.spheres.01.34')||'{}'),...JSON.parse(localStorage.getItem(storeKey)||'{}')};for(let x of all){let q=saved[x.id];if(q&&q.sha===x.sha&&['x','y','a','t','b'].every(k=>Number.isFinite(q[k]))&&typeof q.note==='string'&&q.x>=lim(x)&&q.x<=600-lim(x)&&q.y>=tall(x)/2+20&&q.y<=420-tall(x)/2&&q.a>=40&&q.a<=560&&q.t>=20&&q.b<=420&&q.b-q.t>=20)states[x.id]={...q,...Object.fromEntries(['tx','bx'].map(k=>[k,Number.isFinite(q[k])&&q[k]>=0&&q[k]<=600?q[k]:null]))}}}catch{canStore=false}
 const initial=x=>x.group==='01'?({...start(),a:x.id==='W00052'?240:440}):({...start(),x:320,a:Math.max(40,Math.floor((320-extent(x)-55)/20)*20),t:220-tall(x)/2,b:220+tall(x)/2});
 const edited=()=>all.filter(x=>states[x.id]&&Object.keys(start()).some(k=>states[x.id][k]!==initial(x)[k]));
 function message(t){el('status').textContent=t}
 function mark(){const changed=edited();el('export').textContent=changed.length?'Export edits ('+changed.length+')':'Export JSON';el('saved').textContent=canStore?'Saved locally on this browser':'Session only · export to keep';[...el('strip').children].forEach((b,i)=>b.classList.toggle('edited',changed.includes(items[i])))}
 function save(){if(canStore)try{localStorage.setItem(storeKey,JSON.stringify(states))}catch{canStore=false} mark()}
 function checkpoint(v=s){let h=historyMap[obj.id]||=[];h.push({...v});if(h.length>60)h.shift()}
-function change(f){let old={...s};f();if(JSON.stringify(old)!==JSON.stringify(s)){checkpoint(old);save()}render()}
+function change(f){aiming();let old={...s};f();if(JSON.stringify(old)!==JSON.stringify(s)){checkpoint(old);save()}render()}
+function flag(x){
+ if(x.group!=='02')return '';
+ let [l,t,r,b,w,h]=x.box,items=[];
+ if(Math.abs(x.top-t/h)>.01||Math.abs(x.top+x.length-b/h)>.01)items.push('B23 differs from the outline by over 1% of the image height at one or both ends.');
+ if(/diameter|length|width|depth|circumfer|diagonal|front to back/i.test(x.span))items.push('Check the original dimension against whole height.');
+ return items.join(' ')
+}
+let aim='';
+function aiming(p='',msg=''){
+ aim=p;
+ el('setT').setAttribute('aria-pressed',p==='top');el('setB').setAttribute('aria-pressed',p==='bottom');
+ cv.classList.toggle('aim',!!p);
+ el('help').textContent=msg||(p?'Tap the '+p+' point on the drawing. Drag to fine-tune before releasing. Tap again to cancel. Point placement uses fine precision.':'Drag each red end across and up or down, or set a point by tapping the drawing. Find edges suggests the visible outline.');
+}
 function choose(i){
+ aiming();
  drag=null;idx=(i+items.length)%items.length;obj=items[idx];last[cat]=idx;el('rule').className=cat==='01'?'dark':'red';
  el('rule').textContent=cat==='01'?'Locked for true spheres · full outside diameter, from bottom to top.':'Proposed · level support to the highest part of the complete object in this pose.';
  el('fit').textContent=cat==='01'?'Fit diameter':'Fit outline';el('center').textContent=cat==='01'?'Through centre':'Centre stick';
  el('feature').textContent=obj.span; s=states[obj.id]||={...initial(obj),sha:obj.sha};el('refButton').hidden=obj.id!=='W00052';el('name').textContent=obj.name;el('wid').textContent=obj.id;el('count').textContent=(idx+1)+' / '+items.length;el('pick').value=idx;el('note').value=s.note;el('part').value='arrow';message('');
  const sel=el('strip').children[idx];[...el('strip').children].forEach(b=>b.setAttribute('aria-current',b===sel));el('strip').scrollLeft=sel.offsetLeft-el('strip').offsetLeft-10;
  el('ref').textContent=obj.ref;el('variant').textContent=obj.variant;el('basis').textContent=obj.basis+(obj.lo!=null&&obj.basis!=='Direct span with legacy bounds'?' · Stored bounds '+Number(obj.lo.toFixed(4))+'–'+Number(obj.hi.toFixed(4))+' mm':'');
- el('warning').textContent=obj.issue||'Confirm the variant and size class before scoring.';el('sourceText').textContent='The original span is shown for comparison. It may describe a component.';el('filename').textContent=obj.asset+' · SHA-256 '+obj.sha;el('sourceLink').replaceChildren();
+ el('warning').textContent=[flag(obj),obj.issue].filter(Boolean).join(' ')||'Confirm the variant and size class before scoring.';el('sourceText').textContent='The original span is shown for comparison. It may describe a component.';el('filename').textContent=obj.asset+' · SHA-256 '+obj.sha;el('sourceLink').replaceChildren();
  loaded=false;const curr=img=new Image();curr.onload=()=>{if(img===curr){loaded=true;render()}};curr.onerror=()=>{if(img===curr)message('Drawing unavailable. Check your connection and reload.')};curr.src=obj.src;mark();render()
 }
 function geometry(){let [x,y,r,b,w,h]=obj.box,scale=tall(obj)/(b-y);return {left:s.x-(x+r)*.5*scale,top:s.y-(y+b)*.5*scale,w:w*scale,h:h*scale,radius:(r-x)*.5*scale}}
-function metrics(){let g=geometry(),y=s.y-half();return {top_pct:round((s.t-y)*100/tall(obj)),bottom_pct:round((s.b-y)*100/tall(obj)),height_pct:round((s.b-s.t)*100/tall(obj)),arrow_x_from_center_pct:round((s.a-s.x)*100/tall(obj)),art_x:round((s.a-g.left)/g.w),art_top:round((s.t-g.top)/g.h),art_bottom:round((s.b-g.top)/g.h)}}
+function metrics(){let g=geometry(),y=s.y-half();return {art_top_x:s.tx==null?null:round((s.tx-g.left)/g.w),art_bottom_x:s.bx==null?null:round((s.bx-g.left)/g.w),top_pct:round((s.t-y)*100/tall(obj)),bottom_pct:round((s.b-y)*100/tall(obj)),height_pct:round((s.b-s.t)*100/tall(obj)),arrow_x_from_center_pct:round((s.a-s.x)*100/tall(obj)),art_x:round((s.a-g.left)/g.w),art_top:round((s.t-g.top)/g.h),art_bottom:round((s.b-g.top)/g.h)}}
 function line(x,y,x2,y2,color,w=1,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
 function render(){
  let g=geometry(),m=metrics(),t=s.y-half(),b=s.y+half();
@@ -94,13 +119,25 @@ function render(){
  for(let v of [t,b])line(10,v,590,v,'#59968d',1.5,[5,5]);
  if(el('old').checked){let x=s.a<=s.x?s.x+g.radius+9:s.x-g.radius-9,tt=g.top+obj.top*g.h,bb=tt+obj.length*g.h;line(x,tt,x,bb,teal,2.6);for(let v of [tt,bb])line(x-8,v,x+8,v,teal,3)}
  const {a}=s;
- for(let y of [s.t,s.b]){line(s.x,y,a,y,'#ffffffaa',3);line(s.x,y,a,y,red,1.7,[6,4])}
+ ctx.lineCap='butt';
+ for(let [end,y] of [[s.tx,s.t],[s.bx,s.b]]){
+  let x=end??s.x;
+  line(x,y,a,y,'#ffffffda',4.5);line(x,y,a,y,red,1.8,[6,4]);
+ }
  // The two cap centrelines lie at the exact stored coordinates.
  ctx.lineCap='butt';
  for(let [color,weight] of [['#ffffffeb',7],[red,3.5]]){
   line(a,s.t,a,s.b,color,weight);
-  for(let v of [s.t,s.b])line(a-16,v,a+16,v,color,weight);
+  for(let [x,y,d] of [[s.tx,s.t,-1],[s.bx,s.b,1]]){
+   line(a-16,y,a+16,y,color,weight);
+   if(x!=null){
+    line(x-12,y,x+12,y,color,weight);
+    line(x,y,x,y+12*d,color,weight);
+   }
+  }
  }
+ el('pins').textContent=pinText();
+ el('original').disabled=el('find').disabled=!loaded;
  el('span').textContent=+m.height_pct.toFixed(2)+'% of height';
  el('y1').textContent=+m.top_pct.toFixed(2)+'%';el('y2').textContent=+m.bottom_pct.toFixed(2)+'%';
  let aligned=near(s.t,t)&&near(s.b,b);
@@ -110,6 +147,9 @@ function render(){
 function loc(e){let r=cv.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*440/r.height]}
 function hit(x,y){
  let w=Math.max(23,21*600/cv.clientWidth),dy=Math.min((s.b-s.t)*.32,w);
+ let ends=[[s.tx,s.t,'top'],[s.bx,s.b,'bottom']].filter(([u,v])=>u!=null&&Math.abs(x-u)<=w&&Math.abs(y-v)<=w);
+ ends.sort((l,r)=>Math.hypot(x-l[0],y-l[1])-Math.hypot(x-r[0],y-r[1]));
+ if(ends.length&&Math.abs(x-ends[0][0])<=Math.abs(x-s.a))return ends[0][2];
  if(Math.abs(s.a-x)<=w){
   if(y<=s.t+dy&&y>=s.t-w)return 'top';
   if(y>=s.b-dy&&y<=s.b+w)return 'bottom';
@@ -121,32 +161,97 @@ function hit(x,y){
 function move(part,o,dx,dy,link){
  let x=clamp(snap(o.x+dx),lim(obj),600-lim(obj)),y=clamp(snap(o.y+dy),half()+20,420-half());
  if(part==='ball'){
- if(link){x=clamp(x,40-o.a+o.x,560-o.a+o.x);y=clamp(y,20-o.t+o.y,420-o.b+o.y);s.a=o.a+x-o.x;s.t=o.t+y-o.y;s.b=o.b+y-o.y}
+ if(link){for(let k of ['tx','bx'])if(o[k]!=null)x=clamp(x,o.x-o[k],600+o.x-o[k]);
+ x=clamp(x,40-o.a+o.x,560-o.a+o.x);y=clamp(y,20-o.t+o.y,420-o.b+o.y);s.a=o.a+x-o.x;s.t=o.t+y-o.y;s.b=o.b+y-o.y;for(let k of ['tx','bx'])if(o[k]!=null)s[k]=o[k]+x-o.x}
  s.x=x;s.y=y
  }else if(part==='arrow'){s.a=clamp(snap(o.a+dx),40,560);let dt=clamp(snap(o.t+dy)-o.t,20-o.t,420-o.b);s.t=o.t+dt;s.b=o.b+dt}
- else if(part==='top')s.t=clamp(snap(o.t+dy),20,o.b-20);
- else if(part==='bottom')s.b=clamp(snap(o.b+dy),o.t+20,420)
+ else if(part==='top'||part==='bottom'){
+  let top=part==='top',k=top?'tx':'bx';
+  if(dx)s[k]=clamp(snap((o[k]??o.a)+dx),0,600);
+  if(dy && Math.abs(dy)>=(step?step/2:0.1)){if(top)s.t=clamp(snap(o.t+dy),20,o.b-20);else s.b=clamp(snap(o.b+dy),o.t+20,420)}
+ }
 }
-cv.onpointerdown=e=>{if(drag||e.button!==0)return;let [x,y]=loc(e),p=hit(x,y);if(!p)return;e.preventDefault();cv.setPointerCapture(e.pointerId);el('part').value=p;cv.focus({preventScroll:true});drag={p,x,y,id:e.pointerId,o:{...s},link:el('link').checked};cv.style.cursor='grabbing';message('')};
-cv.onpointermove=e=>{let [x,y]=loc(e);if(!drag){let p=hit(x,y);cv.style.cursor=!p?'default':['top','bottom'].includes(p)?'ns-resize':'grab';return}if(e.pointerId!==drag.id)return;move(drag.p,drag.o,x-drag.x,y-drag.y,drag.link);render()};
-cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>{if(!drag||e.pointerId!==drag.id)return;let o=drag.o;drag=null;if(e.type==='pointercancel')Object.assign(s,o);if(JSON.stringify(s)!==JSON.stringify(o)){checkpoint(o);save()}cv.style.cursor='grab';render()};
-function nudge(key){let p=el('part').value,v=step||1,dx=key==='ArrowLeft'?-v:key==='ArrowRight'?v:0,dy=key==='ArrowUp'?-v:key==='ArrowDown'?v:0;if(dx&&['top','bottom'].includes(p))p='arrow';change(()=>move(p,{...s},dx,dy,el('link').checked))}
+function pinText(){
+ const fmt=(x,y)=>x==null?'unset':'('+round(x)+', '+round(y)+')';
+ return s.tx==null&&s.bx==null?'':'Top '+fmt(s.tx,s.t)+' · Bottom '+fmt(s.bx,s.b)
+}
+function pinpoint(part,x,y){
+ const top=part==='top',v=clamp(Math.round(y),20,420);
+ if(top?v>s.b-20:v<s.t+20){aiming(part,'Keep the top at least one square above the bottom. Move the other end first.');return false}
+ s[top?'tx':'bx']=clamp(Math.round(x),0,600);s[top?'t':'b']=v;
+ return true
+}
+for(let [id,p] of [['setT','top'],['setB','bottom']])el(id).onclick=()=>{aiming(aim===p?'':p);el('part').value=p};
+function suggest(){
+ let [l,t,r,b,w,h]=obj.box,c=document.createElement('canvas');c.width=w;c.height=h;
+ let pen=c.getContext('2d');pen.drawImage(img,0,0,w,h);
+ let mid=(edge,d)=>{
+ for(let delta=0;delta<=3;delta++){
+  let y=edge+delta*d;
+  let row=pen.getImageData(0,y,w,1).data,L=0,max=0,x=null;
+  for(let i=0;i<=w;i++){
+   if(i<w&&row[i*4+3]>=128)continue;
+   if(i-L>max){max=i-L;x=(i+L)/2}L=i+1
+  }
+  if(x===null)continue;
+  return round(s.x+(x-(l+r)*.5)*tall(obj)/(b-t))
+ }throw Error('Empty boundary')
+ };
+ return [mid(t,1),mid(b-1,-1)]
+}
+el('find').onclick=()=>{
+ try{
+  let [x,z]=suggest();change(()=>{s.tx=x;s.bx=z;s.t=s.y-half();s.b=s.y+half()});
+  aiming('','Outline suggestion only. Check the actual support and highest point. Use Undo to revert.')
+ }catch{aiming('','Could not read the edge. Use Set top and Set bottom.')}
+};
+cv.onpointerdown=e=>{
+ if(drag||e.button!==0)return;
+ let [x,y]=loc(e),p=aim||hit(x,y);if(!p)return;
+ e.preventDefault();cv.setPointerCapture(e.pointerId);el('part').value=p;cv.focus({preventScroll:true});
+ drag={p,x,y,id:e.pointerId,o:{...s},link:el('link').checked,aim};
+ if(aim){drag.ok=pinpoint(p,x,y);render()}else aiming();
+ cv.style.cursor='grabbing';message('')
+};
+cv.onpointermove=e=>{
+ let [x,y]=loc(e);if(!drag){cv.style.cursor=hit(x,y)?'grab':'default';return}
+ if(e.pointerId!==drag.id)return;
+ if(drag.aim)drag.ok=pinpoint(drag.p,x,y);
+ else {
+  let dx=x-drag.x,dy=y-drag.y;
+  if(['top','bottom'].includes(drag.p)){
+   let k=drag.p==='top'?'tx':'bx',o=drag.o;
+   if(o[k]!=null&&Math.abs(drag.x-o[k])>Math.abs(drag.x-o.a))dx=0;
+   if(Math.abs(dx)<(step?step/2:0.4))dx=0;
+   Object.assign(s,o)
+  }
+  move(drag.p,drag.o,dx,dy,drag.link)
+ }
+ render()
+};
+cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>{if(!drag||e.pointerId!==drag.id)return;let o=drag.o,aborted=e.type==='pointercancel'||(drag.aim&&!drag.ok);drag=null;if(aborted)Object.assign(s,o);else aiming();if(JSON.stringify(s)!==JSON.stringify(o)){checkpoint(o);save()}cv.style.cursor='grab';render()};
+function nudge(key){let p=el('part').value,v=step||1,dx=key==='ArrowLeft'?-v:key==='ArrowRight'?v:0,dy=key==='ArrowUp'?-v:key==='ArrowDown'?v:0;aiming();change(()=>move(p,{...s},dx,dy,el('link').checked))}
 cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();nudge(e.key)}};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>nudge(b.dataset.k));
 el('grid').onchange=el('old').onchange=render;
-el('snap').onchange=()=>{step=+el('snap').value;if(step)change(()=>{s.x=snap(s.x);s.y=snap(s.y);s.a=snap(s.a);s.t=snap(s.t);s.b=snap(s.b);if(s.b<=s.t){s.t=Math.min(400,s.t);s.b=s.t+20}})};
+el('snap').onchange=()=>{step=+el('snap').value;if(step)change(()=>{for(let k of ['tx','bx'])if(s[k]!=null)s[k]=snap(s[k]);s.x=snap(s.x);s.y=snap(s.y);s.a=snap(s.a);s.t=snap(s.t);s.b=snap(s.b);if(s.b-s.t<20){s.t=Math.min(400,s.t);s.b=s.t+20}})};
 el('fit').onclick=()=>change(()=>{s.t=s.y-half();s.b=s.y+half()});
-el('center').onclick=()=>change(()=>{s.a=s.x;s.t=s.y-half();s.b=s.y+half()});
-el('undo').onclick=()=>{let o=historyMap[obj.id]?.pop();if(o){Object.assign(s,o,{note:s.note});el('note').value=s.note;save();render()}};
+el('center').onclick=()=>change(()=>{s.a=s.x;s.tx=null;s.bx=null;s.t=s.y-half();s.b=s.y+half()});
+el('undo').onclick=()=>{aiming();let o=historyMap[obj.id]?.pop();if(o){Object.assign(s,o,{note:s.note});el('note').value=s.note;save();render()}};
 el('reset').onclick=el('refButton').onclick=()=>change(()=>{let n=s.note;Object.assign(s,initial(obj),{note:n})});
 el('note').oninput=e=>{s.note=e.target.value;el('textPreview').textContent=share();save()};
 el('prev').onclick=()=>choose(idx-1);el('next').onclick=()=>choose(idx+1);el('pick').onchange=()=>choose(+el('pick').value);
-function record(){return {scope:'object_reference_only',level_arrow:null,category:obj.group,visibleHeight:tall(obj),id:obj.id,name:obj.name,asset:obj.asset,sha256:obj.sha,original:{from:obj.top,span:obj.length},visibleBounds:obj.box,placement:{x:s.x,y:s.y,arrow_x:s.a,top:s.t,bottom:s.b},...metrics(),note:s.note,approval:false}}
-function share(){let m=metrics();return [obj.id+' · '+obj.name+' · B23 '+obj.asset.split('?')[1], 'Stick '+m.top_pct+'% to '+m.bottom_pct+'% of visible height. X offset '+m.arrow_x_from_center_pct+'% of height from centre (+ right).','600×440 grid · object centre ('+round(s.x)+', '+round(s.y)+') · stick x '+round(s.a)+' · y '+round(s.t)+' to '+round(s.b),s.note].filter(Boolean).join('\n')}
+function record(){return {scope:'object_reference_only',level_arrow:null,category:obj.group,visibleHeight:tall(obj),id:obj.id,name:obj.name,asset:obj.asset,sha256:obj.sha,original:{from:obj.top,span:obj.length},visibleBounds:obj.box,placement:{x:s.x,y:s.y,arrow_x:s.a,top:s.t,bottom:s.b,top_x:s.tx,bottom_x:s.bx},...metrics(),note:s.note,approval:false}}
+function share(){let m=metrics();return [obj.id+' · '+obj.name+' · B23 '+obj.asset.split('?')[1], 'Stick '+m.top_pct+'% to '+m.bottom_pct+'% of visible height. X offset '+m.arrow_x_from_center_pct+'% of height from centre (+ right).','600×440 grid · object centre ('+round(s.x)+', '+round(s.y)+') · stick x '+round(s.a)+' · y '+round(s.t)+' to '+round(s.b),pinText(),s.note].filter(Boolean).join('\n')}
 el('copy').onclick=async()=>{let t=share();el('textPreview').textContent=t;try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,reject)=>setTimeout(reject,1200))]);message('Copied. Paste it into your chat.')}catch{el('sharetext').value=t;el('manual').showModal();el('sharetext').focus();el('sharetext').select()}};
 function download(name,blob){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-el('png').onclick=()=>{let out=document.createElement('canvas');out.width=1500;out.height=1340;let c=out.getContext('2d');c.fillStyle='#102e33';c.fillRect(0,0,1500,1340);c.drawImage(cv,0,100);c.fillStyle='white';c.font='bold 42px system-ui';c.fillText(obj.id+'   /   '+obj.name+'    ·    Draft',36,66);c.font='32px system-ui';c.fillText(share().split('\n')[1],36,1259,1428);c.fillText(share().split('\n')[2],36,1310,1428);let id=obj.id;out.toBlob(blob=>download('WIB-'+id+'-placement.png',blob))};
-el('export').onclick=()=>{const a=edited(),keep=obj,orig=s;let rows=(a.length?a:[obj]).map(x=>{obj=x;s=states[obj.id];return record()});obj=keep;s=orig;download('WIB-Height-Feedback.json',new Blob([JSON.stringify({revision:'WS03 height 0.3',status:'owner draft only',canvas:[600,440],objects:rows},null,2)],{type:'application/json'}));message('Exported '+rows.length+' placement'+(rows.length===1?'':'s')+'. Attach the JSON file in chat.')};
+el('original').onclick=()=>{
+ let c=document.createElement('canvas');c.width=obj.box[4];c.height=obj.box[5];let id=obj.id;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ c.toBlob(blob=>download('WIB-'+id+'-art.png',blob))
+};
+el('png').onclick=()=>{let out=document.createElement('canvas');out.width=1500;out.height=1400;let c=out.getContext('2d');c.fillStyle='#102e33';c.fillRect(0,0,1500,1400);c.drawImage(cv,0,100);c.fillStyle='white';c.font='bold 42px system-ui';c.fillText(obj.id+'   /   '+obj.name+'    ·    Draft',36,66);c.font='32px system-ui';c.fillText(share().split('\n')[1],36,1259,1428);c.fillText(share().split('\n')[2],36,1310,1428);c.fillText(pinText(),36,1360,1428);let id=obj.id;out.toBlob(blob=>download('WIB-'+id+'-placement.png',blob))};
+el('export').onclick=()=>{const a=edited(),keep=obj,orig=s;let rows=(a.length?a:[obj]).map(x=>{obj=x;s=states[obj.id];return record()});obj=keep;s=orig;download('WIB-Height-Feedback.json',new Blob([JSON.stringify({revision:'WS03 height 0.4',status:'owner draft only',canvas:[600,440],objects:rows},null,2)],{type:'application/json'}));message('Exported '+rows.length+' placement'+(rows.length===1?'':'s')+'. Attach the JSON file in chat.')};
 function thumbnail(x,size){
  let box=document.createElement('span'),a=new Image();let [l,t,r,u,w,h]=x.box,z=size/Math.max(r-l,u-t);
  a.loading='lazy';a.src=x.src;a.alt='';Object.assign(box.style,{width:size+'px',height:size+'px'});Object.assign(a.style,{left:(size-z*(l+r))/2+'px',top:(size-z*(t+u))/2+'px',width:w*z+'px',height:h*z+'px'});box.append(a);return box
@@ -159,14 +264,15 @@ function category(code){
 }
 function gallery(){
  let q=el('filter').value.trim().toLowerCase(),list=el('cards'),changed=new Set(edited());list.replaceChildren();
- items.forEach((x,i)=>{if(!(x.name+' '+x.id+' '+x.variant).toLowerCase().includes(q))return;
+ items.forEach((x,i)=>{if(cat==='02'&&el('priority').checked&&!flag(x))return;if(!(x.name+' '+x.id+' '+x.variant).toLowerCase().includes(q))return;
  let tile=document.createElement('button'),id=document.createElement('b');id.textContent=x.id;tile.append(thumbnail(x,85),id,x.name);tile.setAttribute('aria-current',i===idx);
  if(changed.has(x))tile.classList.add('edited');
- if(x.issue){let e=document.createElement('em');e.textContent='Review';tile.append(e)}
+ if(x.issue||flag(x)){let e=document.createElement('em');e.textContent='Review';tile.append(e)}
  tile.onclick=()=>{el('gallery').close();choose(i)};list.append(tile)});
  el('result').textContent=list.children.length+' of '+items.length;list.scrollTop=0
 }
-el('browse').onclick=()=>{el('filter').value='';el('gTitle').textContent=cat==='02'?'Objects with a base':'Balls and spheres';gallery();el('gallery').showModal()};
+el('browse').onclick=()=>{el('filter').value='';el('priorityLabel').style.display=cat==='02'?'flex':'none';el('priorityCount').textContent='Review first ('+items.filter(flag).length+') · span or dimension flags';el('gTitle').textContent=cat==='02'?'Objects with a base':'Balls and spheres';gallery();el('gallery').showModal()};
+el('priority').onchange=gallery;
 el('filter').oninput=gallery;el('close').onclick=()=>el('gallery').close();el('base').onclick=()=>category('02');el('sphere').onclick=()=>category('01');
 category('02')
 </script></html>
