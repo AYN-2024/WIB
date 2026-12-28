@@ -28,7 +28,12 @@ assert.deepEqual(shell(game), shell(reference));
 const start = main.indexOf('// Pages entry');
 const end = main.indexOf('if(!androidHost&&', start);
 assert.ok(start > 0 && end > start);
-assert.equal(main.slice(0, start) + main.slice(end), legacy, 'Only the web route may differ from B23');
+const archivedNavigation = legacy
+  .replace("link.href=location.pathname+(pack?'?classic=1':'');",
+    "link.href=pack?location.pathname+'?classic=1':new URL('./b23.html',location.href).pathname;")
+  .replace('class="modeButton" href="../">Try again', 'class="modeButton" href="../b23.html">Try again');
+assert.equal(main.slice(0, start) + main.slice(end), archivedNavigation,
+  'Only web routing and links to archived Shuffle may differ from B23');
 const router = main.slice(main.lastIndexOf('const androidHost=', start), end) + '{ legacyStart(); }';
 const base = 'https://ayn-2024.github.io/WIB/';
 function check(start, expected) {
@@ -44,6 +49,12 @@ for (const suffix of ['', '?v=119#seed=116', '#seed=1', '?review=0', '?next=//ex
 for (const suffix of ['?classic=1', '?shuffle=0', '?demo=pool', '?review=1', '?stats=1', '?review=1&stats=1#test']) {
   check(base + suffix, null);
 }
+const linkCode = main.match(/link\.href=pack\?[^;]+;/)[0];
+for (const pack of [true, false]) {
+  const link = {};
+  runInNewContext(linkCode, { link, location: new URL(base + '?classic=1'), URL, pack });
+  assert.equal(link.href, pack ? '/WIB/?classic=1' : '/WIB/b23.html');
+}
 const host = 'https://appassets.androidplatform.net/';
 check(host + 'index.html', null);
-console.log('PASS', version(game), '• three file digests, AYN shell, 12 entry routes');
+console.log('PASS', version(game), '• three file digests, AYN shell, 12 entry routes and both legacy links');

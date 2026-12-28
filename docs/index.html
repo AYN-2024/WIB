@@ -706,7 +706,7 @@ const showTimings=typeof location!=='undefined'&&new URLSearchParams(location.se
       if(name==='menu'){
         el.innerHTML='<h1>Which is<br>bigger?</h1><div class="feature">'+homePoster()+'</div><div class="dock">'+dock()+'</div>';
         const link=document.createElement('a');link.className='modeButton';
-        link.href=location.pathname+(pack?'?classic=1':'');
+        link.href=pack?location.pathname+'?classic=1':new URL('./b23.html',location.href).pathname;
         link.innerHTML=pack?'Classic <b>100 levels</b>':'Shuffle';
         const homeDock=el.querySelector('.dock');
         if(pack){
@@ -1976,7 +1976,7 @@ if (!androidHost && params.get('classic') !== '1' && params.get('shuffle') !== '
  const review=params.get('review')==='1'?import(new URL('review.js?v=1',document.baseURI).href).then(m=>m.createReview()):null;
  Promise.all([import(new URL('bank/shuffle.js?v=23.1',document.baseURI).href),fetch('./bank/index.json?v=23.1').then(r=>{if(!r.ok)throw Error('Unavailable pack');return r.json()}),review])
  .then(([lib,data,notes])=>startWIB(lib.createDeck(data,read,write),notes)).catch(e=>{
-  console.error(e);document.body.innerHTML='<div class="fetchFail">Couldn’t load Shuffle.<br><a class="modeButton" href="../">Try again</a><a class="modeButton" href="../?classic=1">Classic</a></div>'
+  console.error(e);document.body.innerHTML='<div class="fetchFail">Couldn’t load Shuffle.<br><a class="modeButton" href="../b23.html">Try again</a><a class="modeButton" href="../?classic=1">Classic</a></div>'
  })
 }else startWIB(null)
 </script></body></html>
