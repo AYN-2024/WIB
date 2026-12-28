@@ -1953,7 +1953,16 @@ if(androidHost)window.transit=transit;
 // The packaged WebView supports the original offline assets and native Back.
 const androidHost=location.hostname==='appassets.androidplatform.net';
 const params=new URLSearchParams(location.search);
-if(!androidHost&&params.get('classic')!=='1'&&params.get('shuffle')!=='0'&&params.get('demo')!=='pool'){
+// Pages entry · CR009-119-r01-6464422927428f68
+// The repository WebView only allows /index.html. Never redirect it.
+// Old web shortcuts continue in place and retain their query and origin.
+if (!androidHost && params.get('classic') !== '1' && params.get('shuffle') !== '0' &&
+    params.get('demo') !== 'pool' && params.get('review') !== '1' && params.get('stats') !== '1') {
+  const target = new URL('./play/', location.href);
+  target.search = location.search;
+  target.hash = location.hash;
+  location.replace(target.href);
+} else if(!androidHost&&params.get('classic')!=='1'&&params.get('shuffle')!=='0'&&params.get('demo')!=='pool'){
  const storageKey='ayn:wib:shuffle-bank:2';
  const read=()=>{
   try{

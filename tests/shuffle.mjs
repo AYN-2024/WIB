@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const docs=new URL('../docs/',import.meta.url), assets=new URL('wib/',docs);
 const read=name=>readFileSync(new URL(name,assets));
 const {createDeck}=await import('data:text/javascript;base64,'+read('bank/shuffle.js').toString('base64'));
-const source=readFileSync(new URL('index.html',docs),'utf8').split('<script>')[1].split('</script>')[0];
+const source=readFileSync(new URL('b23.html',docs),'utf8').split('<script>')[1].split('</script>')[0];
 const body=source.slice(source.indexOf('const catalog='),source.indexOf('const transit=AynShell.create'));
 const data=JSON.parse(read('bank/index.json'));
 const pack=createDeck(data,()=>null,()=>{});

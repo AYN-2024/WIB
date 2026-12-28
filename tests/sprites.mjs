@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../docs/b23.html',import.meta.url),'utf8');
 const source=html.slice(html.indexOf('const sprites='),html.indexOf('function ahead('));
 for(const supported of [true,false]){
  let draws=0,requests=0,decodes=0;

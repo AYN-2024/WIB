@@ -8,7 +8,7 @@ const audioInfo=p=>p.evaluate(()=>({state:window.testAudio?.state,tone:window.te
 const run=async()=>{
  let requests=0,slow=0,fail=false,holdFinal=true;
  const server=http.createServer((req,res)=>{
-  const url=new URL(req.url,'http://localhost'),name=url.pathname==='/WIB/'?'index.html':url.pathname.slice(5);
+  const url=new URL(req.url,'http://localhost'),name=url.pathname==='/WIB/'?'b23.html':url.pathname.slice(5);
   if(!url.pathname.startsWith('/WIB/')||!/^([a-zA-Z0-9._/-]+)$/.test(name)||name.includes('..')||!fs.existsSync(path.join(testRoot,name))){res.writeHead(404);res.end();return}
   const data=fs.readFileSync(path.join(testRoot,name));
   const ext=name.split('.').at(-1);

@@ -1,11 +1,11 @@
-// Run with Node 20+: node tests/interactions.mjs [path/to/docs/index.html]
+// Run with Node 20+: node tests/interactions.mjs [path/to/docs/b23.html]
 // Exercise the shipped round logic and painter. No browser, network or real timers.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { Script } from 'node:vm';
 
-const entry = process.argv[2] ? pathToFileURL(process.argv[2]) : new URL('../docs/index.html', import.meta.url);
+const entry = process.argv[2] ? pathToFileURL(process.argv[2]) : new URL('../docs/b23.html', import.meta.url);
 const read = (path) => readFileSync(new URL(path, entry), 'utf8');
 const html = read(entry);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];

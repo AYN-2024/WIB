@@ -1,11 +1,11 @@
-// Run with Node 20+ using node tests/reveal.mjs [path/to/index.html]
+// Run with Node 20+ using node tests/reveal.mjs [path/to/b23.html]
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
-const file = process.argv[2] ? pathToFileURL(process.argv[2]) : new URL('../docs/index.html', import.meta.url);
+const file = process.argv[2] ? pathToFileURL(process.argv[2]) : new URL('../docs/b23.html', import.meta.url);
 const read = path => readFileSync(new URL(path, file));
 const sha = data => createHash('sha256').update(data).digest('hex');
 
